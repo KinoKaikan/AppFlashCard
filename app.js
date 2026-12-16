@@ -378,9 +378,15 @@
     return String(str || '').replace(/\s+/g, ' ').trim();
   }
 
+  function getQuestionTip(questionObj) {
+    if (!questionObj) return null;
+    if (QP.getQuestionExplanation) return QP.getQuestionExplanation(questionObj);
+    if (QP.getSpeedTipExplanation) return QP.getSpeedTipExplanation(questionObj);
+    return null;
+  }
+
   function buildExplanationHTML(questionObj, compact = false) {
-    if (!QP.getSpeedTipExplanation || !questionObj) return '';
-    const tip = QP.getSpeedTipExplanation(questionObj);
+    const tip = getQuestionTip(questionObj);
     if (!tip) return '';
     return `
       <div class="explanation-box${compact ? ' compact' : ''}">
@@ -396,12 +402,7 @@
 
   function renderExplanationInto(containerEl, questionObj) {
     if (!containerEl) return;
-    if (!QP.getSpeedTipExplanation || !questionObj) {
-      containerEl.style.display = 'none';
-      containerEl.innerHTML = '';
-      return;
-    }
-    const tip = QP.getSpeedTipExplanation(questionObj);
+    const tip = getQuestionTip(questionObj);
     if (!tip) {
       containerEl.style.display = 'none';
       containerEl.innerHTML = '';

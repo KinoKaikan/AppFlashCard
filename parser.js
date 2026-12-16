@@ -1374,6 +1374,690 @@
     return null;
   }
 
+  // =========================================================================
+  // THEORY COMPARISON EXPLANATIONS (Luật TTATGTĐB 2024 · Text-only pairs)
+  // Explains concise differences between easily-confused theory questions.
+  // =========================================================================
+
+  function getTheoryComparisonExplanation(question) {
+    if (!question || !question.questionText) return null;
+    // Skip questions with images (biển báo / sa hình)
+    if (Array.isArray(question.images) && question.images.length > 0) return null;
+
+    const qText = normalizeText(question.questionText);
+    const opts = Array.isArray(question.options) ? question.options : [];
+    if (opts.length === 0) return null;
+
+    let corrIdx = typeof question.correctIndex === 'number'
+      ? question.correctIndex
+      : opts.findIndex(o => o && o.isCorrect === true);
+    if (corrIdx < 0 || corrIdx >= opts.length) {
+      corrIdx = opts.findIndex(o => o && o.isCorrect === true);
+    }
+    if (corrIdx < 0) return null;
+
+    const correctOpt = opts[corrIdx];
+    const correctText = normalizeText(correctOpt.text || '');
+
+    // --- 1. Phần đường xe chạy vs Làn đường (Câu 1, 2) ---
+    if (/phần\s+của\s+đường\s+bộ\s+được\s+sử\s+dụng\s+cho\s+phương\s+tiện/i.test(qText) && /phần\s+đường\s+xe\s+chạy/i.test(correctText)) {
+      return {
+        tag: 'Phân biệt nhanh · Phần đường vs Làn đường',
+        formula: 'Hỏi chung "phần của đường bộ cho xe đi lại" → Phần đường xe chạy. Khác với "Làn đường" là phần chia nhỏ theo chiều dọc của phần đường xe chạy.',
+        rule: 'Luật TTATGTĐB 2024: Phần đường xe chạy (lớn) gồm một hoặc nhiều làn đường (nhỏ) chia theo chiều dọc.'
+      };
+    }
+    if (/^làn\s+đường\s+là\s+gì/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Làn đường vs Phần đường',
+        formula: '"Làn đường" luôn gắn với cụm từ "chia theo chiều dọc" và "đủ chiều rộng cho xe chạy an toàn". Khác với "Phần đường xe chạy" là toàn bộ bề mặt cho xe lưu thông.',
+        rule: 'Luật TTATGTĐB 2024: Làn đường là một phần của phần đường xe chạy chia theo chiều dọc.'
+      };
+    }
+
+    // --- 2. Dải phân cách vs Vạch kẻ đường (Câu 4, 5) ---
+    if (/^dải\s+phân\s+cách\s+được\s+lắp\s+đặt/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Dải phân cách vs Vạch kẻ đường',
+        formula: 'Dải phân cách dùng để tách 2 chiều xe chạy hoặc tách riêng xe cơ giới với xe thô sơ. Khác với "Vạch kẻ đường" chỉ vạch phân chia làn, hướng đi và vị trí dừng.',
+        rule: 'Mẹo nhớ: Dải phân cách = phân chia CHIỀU hoặc LOẠI XE; Vạch kẻ đường = phân chia LÀN và VỊ TRÍ.'
+      };
+    }
+    if (/^vạch\s+kẻ\s+đường\s+là\s+gì/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Vạch kẻ đường vs Dải phân cách',
+        formula: 'Vạch kẻ đường chỉ sự phân chia LÀN đường, hướng đi, vị trí dừng lại. Khác với "Dải phân cách" là bộ phận tách 2 chiều chạy hoặc tách xe cơ giới với xe thô sơ.',
+        rule: 'Luật TTATGTĐB 2024: Vạch kẻ đường là báo hiệu ở mặt đường để phân làn và hướng dẫn vị trí dừng.'
+      };
+    }
+
+    // --- 3. Người lái xe vs Người ĐK phương tiện vs Người tham gia GT vs Người ĐK giao thông (Câu 6, 7, 11, 12, 13) ---
+    if (/^người\s+lái\s+xe\s+được\s+hiểu/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Người lái xe vs Người ĐK phương tiện',
+        formula: '"Người lái xe" hẹp nhất: CHỈ là người điều khiển xe cơ giới. Khác với "Người điều khiển phương tiện" (gồm cả xe thô sơ, xe máy chuyên dùng) và "Người điều khiển giao thông" (CSGT).',
+        rule: 'Luật TTATGTĐB 2024: Người lái xe = người điều khiển xe cơ giới.'
+      };
+    }
+    if (/^người\s+điều\s+khiển\s+phương\s+tiện\s+tham\s+gia\s+giao\s+thông\s+đường\s+bộ\s+(?:được\s+hiểu|gồm\s+những\s+đối\s+tượng)/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Người ĐK phương tiện vs Người lái xe',
+        formula: '"Người điều khiển phương tiện" gồm đủ 3 nhóm: xe cơ giới + xe thô sơ + xe máy chuyên dùng. Rộng hơn "Người lái xe" (chỉ xe cơ giới) và khác "Người điều khiển giao thông" (CSGT).',
+        rule: 'Luật TTATGTĐB 2024: Khác với "Người tham gia giao thông" (có thêm người đi bộ, người dẫn dắt vật nuôi).'
+      };
+    }
+    if (/^người\s+tham\s+gia\s+giao\s+thông\s+đường\s+bộ\s+gồm/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Người tham gia GT vs Người ĐK phương tiện',
+        formula: '"Người tham gia giao thông" là khái niệm rộng nhất: gồm cả người điều khiển, người ngồi trên xe, người đi bộ và người dẫn dắt vật nuôi (chọn Cả hai ý trên).',
+        rule: 'Luật TTATGTĐB 2024: Rộng hơn "Người điều khiển phương tiện" (chỉ gồm người trực tiếp cầm lái).'
+      };
+    }
+    if (/^người\s+điều\s+khiển\s+giao\s+thông\s+đường\s+bộ\s+được\s+hiểu/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Người ĐK giao thông vs Người ĐK phương tiện',
+        formula: '"Người điều khiển giao thông" KHÔNG phải tài xế — mà là Cảnh sát giao thông và người được giao nhiệm vụ hướng dẫn giao thông.',
+        rule: 'Đừng nhầm với "Người điều khiển phương tiện" (người lái xe cơ giới, xe thô sơ, xe máy chuyên dùng).'
+      };
+    }
+
+    // --- 4. Xe cơ giới vs Xe thô sơ vs Phương tiện GTĐB (Câu 8, 9, 10) ---
+    if (/nhóm\s+phương\s+tiện\s+nào\s+là\s+xe\s+cơ\s+giới/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xe cơ giới vs Xe thô sơ (Luật 2024)',
+        formula: 'Theo Luật 2024, XE GẮN MÁY (và xe 4 bánh có gắn động cơ) thuộc Xe cơ giới. Khác với xe đạp máy, xe đạp điện thuộc Xe thô sơ.',
+        rule: 'Lưu ý: Xe máy chuyên dùng tách thành nhóm riêng, không xếp vào xe cơ giới.'
+      };
+    }
+    if (/nhóm\s+phương\s+tiện\s+nào\s+là\s+xe\s+thô\s+sơ/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xe thô sơ vs Xe cơ giới (Luật 2024)',
+        formula: 'Xe thô sơ gồm xe đạp, XE ĐẠP MÁY, XE ĐẠP ĐIỆN, xích lô, xe lăn, xe vật nuôi kéo. Đừng nhầm với "xe gắn máy" (đã xếp vào Xe cơ giới theo Luật 2024).',
+        rule: 'Luật TTATGTĐB 2024: Xe đạp điện = xe thô sơ; Xe gắn máy = xe cơ giới.'
+      };
+    }
+    if (/^phương\s+tiện\s+giao\s+thông\s+đường\s+bộ\s+gồm\s+những\s+loại\s+nào/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Phương tiện giao thông đường bộ',
+        formula: 'Khái niệm tổng hợp lớn nhất: bao gồm cả Xe cơ giới + Xe thô sơ + Xe máy chuyên dùng (chọn Cả hai ý trên).',
+        rule: 'Khác với câu hỏi riêng từng nhóm "xe cơ giới" hay "xe thô sơ".'
+      };
+    }
+
+    // --- 5. Dừng xe vs Đỗ xe (Câu 14, 15) ---
+    if (/^dừng\s+xe\s+được\s+hiểu/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Dừng xe vs Đỗ xe',
+        formula: 'DỪNG XE là đứng yên TẠM THỜI, không tắt máy và không rời vị trí lái (trừ lúc mở cửa/xếp dỡ nhưng phải kéo phanh đỗ). Khác với "Đỗ xe" là đứng yên KHÔNG giới hạn thời gian.',
+        rule: 'Mẹo nhớ: Dừng = tạm thời, không rời lái; Đỗ = không giới hạn thời gian, được rời xe sau khi kéo phanh đỗ.'
+      };
+    }
+    if (/^đỗ\s+xe\s+được\s+hiểu/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Đỗ xe vs Dừng xe',
+        formula: 'ĐỖ XE là đứng yên KHÔNG GIỚI HẠN THỜI GIAN, được rời khỏi xe sau khi dùng phanh đỗ (đỗ trên dốc phải đánh lái về lề và chèn bánh). Khác với "Dừng xe" chỉ đứng tạm thời.',
+        rule: 'Mẹo nhớ: Đỗ = không giới hạn thời gian; Dừng = tạm thời.'
+      };
+    }
+
+    // --- 6. Đua xe: Khi nào được phép vs Xử lý đua xe trái phép (Câu 21, 22) ---
+    if (/tổ\s+chức\s+đua\s+xe\s+được\s+phép\s+thực\s+hiện/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Đua xe được phép vs Đua xe trái phép',
+        formula: 'Câu này hỏi KHI NÀO ĐƯỢC PHÉP tổ chức đua xe → chỉ khi có cơ quan có thẩm quyền cấp phép. Khác với câu hỏi xử lý hành vi đua xe trái phép (hành chính hoặc hình sự).',
+        rule: 'Luật TTATGTĐB 2024: Nghiêm cấm đua xe trái phép; chỉ tổ chức khi được cấp phép hợp pháp.'
+      };
+    }
+    if (/hành\s+vi\s+đua\s+xe\s+trái\s+phép\s+bị\s+xử\s+lý/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xử lý đua xe trái phép',
+        formula: 'Đua xe trái phép tùy mức độ có thể bị xử lý HÀNH CHÍNH HOẶC HÌNH SỰ (không chỉ phạt hành chính).',
+        rule: 'Khác với câu hỏi điều kiện tổ chức đua xe hợp pháp (phải được cơ quan có thẩm quyền cấp phép).'
+      };
+    }
+
+    // --- 7. Nồng độ cồn & Ma túy (Câu 23, 24, 25, 26) ---
+    if (/trong\s+máu\s+hoặc\s+hơi\s+thở\s+có\s+nồng\s+độ\s+cồn\s+có\s+bị\s+nghiêm\s+cấm/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Quy định nồng độ cồn',
+        formula: 'Luật 2024 cấm tuyệt đối người điều khiển phương tiện có nồng độ cồn (> 0) trong máu hoặc hơi thở. Khác với câu hỏi hình thức xử phạt (phạt tiền + tước/trừ điểm GPLX).',
+        rule: 'Câu điểm liệt: Đã uống rượu bia thì tuyệt đối không lái xe.'
+      };
+    }
+    if (/luật\s+phòng\s+chống\s+tác\s+hại\s+của\s+rượu,\s*bia.*đối\s+tượng\s+nào/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Đối tượng cấm rượu bia khi tham gia GT',
+        formula: 'Chỉ cấm NGƯỜI ĐIỀU KHIỂN phương tiện (ô tô, mô tô, xe đạp, xe gắn máy) — KHÔNG cấm người ngồi sau hay người đi bộ.',
+        rule: 'Câu điểm liệt: Chú ý xe đạp cũng thuộc nhóm phương tiện bị cấm khi có cồn.'
+      };
+    }
+    if (/trong\s+(?:cơ\s+thể\s+có\s+chất\s+ma\s+túy|máu\s+hoặc\s+hơi\s+thở\s+có\s+nồng\s+độ\s+cồn)\s+thì\s+bị\s+áp\s+dụng\s+hình\s+thức\s+xử\s+phạt/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xử phạt cồn & ma túy',
+        formula: 'Hỏi về HÌNH THỨC XỬ PHẠT đối với cồn/ma túy → áp dụng đồng thời cả phạt tiền và tước/trừ điểm GPLX (chọn Cả hai ý trên).',
+        rule: 'Cả 2 câu xử phạt ma túy (Câu 23) và nồng độ cồn (Câu 25) đều là câu điểm liệt.'
+      };
+    }
+
+    // --- 8. Hiệu lực báo hiệu: Người ĐKGT vs Biển tạm thời (Câu 38, 39) ---
+    if (/hiệu\s+lệnh\s+của\s+người\s+điều\s+khiển\s+giao\s+thông\s+trái\s+với/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Thứ tự hiệu lực báo hiệu',
+        formula: 'Người điều khiển giao thông (CSGT) có hiệu lực CAO NHẤT, vượt trên đèn tín hiệu và biển báo. Khác với câu so sánh biển cố định và biển tạm thời (ưu tiên biển tạm thời).',
+        rule: 'Thứ tự ưu tiên Luật 2024: 1. Người ĐKGT → 2. Đèn tín hiệu → 3. Biển báo (tạm thời > cố định) → 4. Vạch kẻ đường.'
+      };
+    }
+    if (/vừa\s+có\s+biển\s+báo\s+hiệu\s+đặt\s+cố\s+định\s+vừa\s+có\s+biển\s+báo\s+hiệu\s+tạm\s+thời/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Biển tạm thời vs Biển cố định',
+        formula: 'Khi biển cố định và biển tạm thời khác nhau → luôn chấp hành BIỂN TẠM THỜI (dùng khi thi công, phân luồng đột xuất).',
+        rule: 'Thứ tự ưu tiên Luật 2024: Người ĐKGT > Đèn > Biển tạm thời > Biển cố định > Vạch kẻ đường.'
+      };
+    }
+
+    // --- 9. Đi làn đường: Tốc độ thấp hơn vs Phân làn cơ giới/thô sơ (Câu 43, 44, 79) ---
+    if (/di\s+chuyển\s+với\s+tốc\s+độ\s+thấp\s+hơn\s+phải\s+đi/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xe chạy chậm vs Làn xe cơ giới',
+        formula: 'Xe chạy TỐC ĐỘ THẤP HƠN phải đi về BÊN PHẢI. Đừng nhầm với câu hỏi làn xe cơ giới so với xe thô sơ (xe cơ giới đi làn bên TRÁI).',
+        rule: 'Luật TTATGTĐB 2024: Tốc độ thấp đi bên phải; trên đường phân làn thì thô sơ bên phải trong cùng, cơ giới bên trái.'
+      };
+    }
+    if (/vạch\s+kẻ\s+phân\s+làn\s+đường.*(?:xe\s+cơ\s+giới.*đi\s+trên\s+làn|xe\s+thô\s+sơ\s+và\s+xe\s+cơ\s+giới)/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Làn xe cơ giới vs Xe thô sơ',
+        formula: 'Khi phân làn theo loại xe: Xe cơ giới, xe máy chuyên dùng đi làn BÊN TRÁI; xe thô sơ đi làn BÊN PHẢI TRONG CÙNG. Khác với câu hỏi xe chạy tốc độ thấp hơn (đi bên phải).',
+        rule: 'Luật TTATGTĐB 2024: Làn trái cho xe cơ giới, làn phải trong cùng cho xe thô sơ.'
+      };
+    }
+
+    // --- 10. Còi & Đèn xin vượt trong khu đông dân cư (Câu 48, 49, 51, 80) ---
+    if (/trong\s+khu\s+đông\s+dân\s+cư.*được\s+sử\s+dụng\s+còi\s+trong\s+thời\s+gian\s+nào/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Khung giờ còi 05h–22h vs 22h–05h',
+        formula: 'Câu này hỏi khung giờ ĐƯỢC dùng còi → từ 05 giờ đến 22 giờ. Ngược lại, từ 22 giờ hôm trước đến 05 giờ sáng hôm sau cấm còi (khi xin vượt chỉ được dùng đèn).',
+        rule: 'Luật TTATGTĐB 2024: Cấm dùng còi từ 22h đến 05h tại khu đông dân cư, cơ sở khám chữa bệnh.'
+      };
+    }
+    if (/22\s+giờ\s+ngày\s+hôm\s+trước\s+đến\s+05\s+giờ.*nếu\s+cần\s+vượt/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xin vượt ban đêm vs Ban ngày',
+        formula: 'Từ 22h đến 05h trong đô thị/khu đông dân cư bị cấm còi → xin vượt CHỈ ĐƯỢC báo hiệu bằng ĐÈN. Khác với xin vượt thông thường (được dùng đèn hoặc còi).',
+        rule: 'Luật TTATGTĐB 2024: Khung giờ 05h–22h mới được dùng còi trong khu đông dân cư.'
+      };
+    }
+    if (/muốn\s+vượt\s+xe\s+phía\s+trước.*xe\s+mô\s+tô\s+phải\s+có\s+tín\s+hiệu/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Tín hiệu xin vượt chung vs Ban đêm',
+        formula: 'Hỏi xin vượt NÓI CHUNG (không nêu khung giờ đêm 22h–05h) → báo hiệu nhấp nháy đèn phía trước HOẶC còi. Nếu nêu khung 22h–05h trong khu dân cư thì CHỈ dùng đèn.',
+        rule: 'Luật TTATGTĐB 2024: Xin vượt ban ngày dùng đèn hoặc còi; ban đêm trong đô thị chỉ dùng đèn.'
+      };
+    }
+    if (/sử\s+dụng\s+đèn\s+như\s+thế\s+nào.*khu\s+đông\s+dân\s+cư\s+có\s+hệ\s+thống\s+chiếu\s+sáng/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Đèn chiếu gần (cốt) vs Đèn pha',
+        formula: 'Qua khu đông dân cư có đèn đường (hoặc khi gặp xe ngược chiều, đi trong hầm đường bộ) → CHỈ bật đèn chiếu gần (đèn cốt), không bật đèn chiếu xa gây chói mắt.',
+        rule: 'Luật TTATGTĐB 2024: Cấm bật đèn chiếu xa trong khu đông dân cư có hệ thống chiếu sáng đang hoạt động.'
+      };
+    }
+
+    // --- 11. Xe sau xin vượt: Đủ điều kiện vs KHÔNG đủ điều kiện (Câu 45, 81, 110 vs Câu 82) ---
+    if (/xe\s+sau\s+xin\s+vượt.*nếu\s+không\s+đủ\s+điều\s+kiện\s+an\s+toàn/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Nhường vượt: Xi-nhan TRÁI vs PHẢI',
+        formula: 'KHÔNG đủ điều kiện an toàn để xe sau vượt → bật tín hiệu RẼ TRÁI báo chưa được vượt. Ngược lại, khi ĐỦ điều kiện an toàn thì giảm tốc độ, bật tín hiệu RẼ PHẢI và đi sát lề phải.',
+        rule: 'Quy định mới Luật TTATGTĐB 2024: Rẽ trái = chưa được vượt; Rẽ phải = mời vượt.'
+      };
+    }
+    if (/(?:xe\s+sau\s+xin\s+vượt.*nếu\s+đủ\s+điều\s+kiện\s+an\s+toàn|có\s+xe\s+xin\s+vượt.*nếu\s+đủ\s+điều\s+kiện\s+an\s+toàn|giảm\s+tốc\s+độ,\s*có\s+tín\s+hiệu\s+rẽ\s+phải\s+và\s+đi\s+sát)/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Nhường vượt: Xi-nhan PHẢI vs TRÁI',
+        formula: 'Khi ĐỦ điều kiện an toàn cho xe sau vượt → giảm tốc độ, bật tín hiệu RẼ PHẢI và đi sát lề phải. Ngược lại, nếu KHÔNG an toàn thì bật tín hiệu RẼ TRÁI báo chưa được vượt.',
+        rule: 'Quy định mới Luật TTATGTĐB 2024: Rẽ phải = cho vượt; Rẽ trái = báo chưa được vượt.'
+      };
+    }
+
+    // --- 12. Vượt xe bên phải ngoại lệ (Câu 109) ---
+    if (/được\s+phép\s+vượt\s+xe\s+khác\s+về\s+bên\s+phải/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Ngoại lệ vượt bên phải',
+        formula: 'Nguyên tắc chung luôn vượt bên trái (Câu 46). CHỈ được vượt bên phải khi xe trước bật tín hiệu/đang rẽ trái, hoặc xe chuyên dùng đang làm việc trên đường không thể vượt bên trái.',
+        rule: 'Luật TTATGTĐB 2024: Không được vượt phải trong các tình huống thông thường.'
+      };
+    }
+
+    // --- 13. Khoảng cách dừng, đỗ xe trên phố: 0,25m vs 20m (Câu 60, 61) ---
+    if (/bánh\s+xe\s+gần\s+nhất\s+không\s+được\s+cách\s+xa\s+lề\s+đường/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Mốc 0,25 m vs 20 m khi dừng đỗ',
+        formula: 'Khoảng cách từ bánh xe đến LỀ ĐƯỜNG / VỈA HÈ tối đa là 0,25 mét. Đừng nhầm với khoảng cách tối thiểu 20 mét đối với ô tô đang đỗ ngược chiều trên đường phố hẹp.',
+        rule: 'Luật TTATGTĐB 2024: Cách lề ≤ 0,25 m; cách xe đỗ ngược chiều trên phố hẹp ≥ 20 m.'
+      };
+    }
+    if (/dừng,\s*đỗ\s+xe\s+trên\s+đường\s+phố\s+hẹp.*ngược\s+chiều/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Mốc 20 m vs 0,25 m khi dừng đỗ',
+        formula: 'Đỗ trên đường phố hẹp phải cách ô tô đang đỗ NGƯỢC CHIỀU tối thiểu 20 mét. Khác với khoảng cách sát lề đường/vỉa hè (không quá 0,25 mét).',
+        rule: 'Luật TTATGTĐB 2024: Cách xe đỗ ngược chiều ≥ 20 m để tránh gây tắc nghẽn.'
+      };
+    }
+
+    // --- 14. Chở 2 người (dưới 12 tuổi) vs Miễn mũ bảo hiểm (dưới 06 tuổi) (Câu 69, 75) ---
+    if (/được\s+phép\s+chở\s+tối\s+đa\s+hai\s+người\s+trong\s+những\s+trường\s+hợp\s+nào/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Mốc tuổi trẻ em 12 tuổi vs 06 tuổi',
+        formula: 'Được chở tối đa 2 người (kẹp 3) với trẻ em DƯỚI 12 TUỔI (Luật 2024 giảm từ 14 xuống 12 tuổi), người bệnh cấp cứu, áp giải, người già yếu/khuyết tật. Khác với mốc miễn mũ bảo hiểm là DƯỚI 06 TUỔI.',
+        rule: 'Luật TTATGTĐB 2024: Chở thêm người = trẻ dưới 12 tuổi; miễn mũ bảo hiểm = trẻ dưới 06 tuổi.'
+      };
+    }
+    if (/trẻ\s+em\s+dưới\s+06\s+tuổi.*xử\s+phạt\s+vi\s+phạm\s+hành\s+chính/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xử phạt không đội mũ bảo hiểm',
+        formula: 'Người ngồi sau không đội mũ bảo hiểm (trừ trẻ dưới 06 tuổi, cấp cứu, áp giải) → xử phạt CẢ NGƯỜI LÁI LẪN NGƯỜI ĐƯỢC CHỞ.',
+        rule: 'Lưu ý: Miễn mũ bảo hiểm áp dụng cho trẻ dưới 06 tuổi (khác mốc chở 2 người là dưới 12 tuổi).'
+      };
+    }
+
+    // --- 15. Lùi xe: Nơi tầm nhìn che khuất vs Thao tác lùi chung (Câu 85, 86, 246) ---
+    if (/muốn\s+lùi\s+xe\s+ở\s+nơi\s+có\s+tầm\s+nhìn\s+bị\s+che\s+khuất/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Lùi nơi khuất tầm nhìn vs Lùi thông thường',
+        formula: 'Đề bài có cụm "tầm nhìn bị che khuất" → KHÔNG ĐƯỢC LÙI XE. Khác với câu hỏi thao tác lùi xe nói chung (quan sát hai bên, phía sau, bật tín hiệu lùi).',
+        rule: 'Câu điểm liệt · Luật TTATGTĐB 2024: Cấm lùi xe ở nơi tầm nhìn bị che khuất.'
+      };
+    }
+    if (/^khi\s+lùi\s+xe,\s*người\s+(?:điều\s+khiển|lái\s+xe)/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Thao tác lùi xe vs Nơi cấm lùi',
+        formula: 'Câu này hỏi thao tác lùi xe BÌNH THƯỜNG → quan sát 2 bên, phía sau, có tín hiệu lùi và chỉ lùi khi an toàn. Nếu đề thêm "tầm nhìn bị che khuất" thì chọn Không được lùi xe.',
+        rule: 'Câu điểm liệt · Luật TTATGTĐB 2024: Luôn có tín hiệu lùi và quan sát đủ 3 hướng.'
+      };
+    }
+
+    // --- 16. Nhường đường giao nhau: Không vòng xuyến vs Có vòng xuyến vs Đường nhánh (Câu 91, 92, 93, 253) ---
+    if (/không\s+có\s+báo\s+hiệu\s+đi\s+theo\s+vòng\s+xuyến.*nhường\s+đường/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Không vòng xuyến vs Có vòng xuyến',
+        formula: 'KHÔNG có báo hiệu đi theo vòng xuyến → nhường xe đến từ BÊN PHẢI. Ngược lại, CÓ báo hiệu vòng xuyến → nhường xe đến từ BÊN TRÁI.',
+        rule: 'Câu điểm liệt · Mẹo nhớ: "Không xuyến nhường PHẢI – Có xuyến nhường TRÁI".'
+      };
+    }
+    if (/có\s+báo\s+hiệu\s+đi\s+theo\s+vòng\s+xuyến.*nhường\s+đường/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Có vòng xuyến vs Không vòng xuyến',
+        formula: 'CÓ báo hiệu đi theo vòng xuyến → nhường xe đến từ BÊN TRÁI. Ngược lại, KHÔNG có vòng xuyến → nhường xe đến từ BÊN PHẢI.',
+        rule: 'Câu điểm liệt · Mẹo nhớ: "Có xuyến nhường TRÁI – Không xuyến nhường PHẢI".'
+      };
+    }
+    if (/(?:đường\s+không\s+ưu\s+tiên,\s*đường\s+nhánh\s+phải\s+nhường|đi\s+từ\s+đường\s+nhánh\s+ra\s+đường\s+chính)/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Đường nhánh vs Giao nhau đồng cấp',
+        formula: 'Từ đường không ưu tiên / đường nhánh ra đường chính → phải nhường xe trên đường ưu tiên từ BẤT KỲ HƯỚNG NÀO TỚI (không áp dụng quy tắc trái/phải của giao nhau đồng cấp).',
+        rule: 'Câu điểm liệt · Luật TTATGTĐB 2024: Xe trên đường chính/đường ưu tiên luôn được đi trước.'
+      };
+    }
+
+    // --- 17. Xe ưu tiên: KHÔNG phát tín hiệu vs ĐANG phát tín hiệu (Câu 97, 98) ---
+    if (/cảnh\s+sát\s+giao\s+thông\s+không\s+phát\s+tín\s+hiệu\s+ưu\s+tiên/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xe ưu tiên KHÔNG phát vs ĐANG phát tín hiệu',
+        formula: 'Xe CSGT KHÔNG phát tín hiệu ưu tiên → ĐƯỢC VƯỢT khi bảo đảm an toàn. Trái ngược với câu xe cứu thương ĐANG phát tín hiệu ưu tiên (KHÔNG được vượt).',
+        rule: 'Câu điểm liệt · Luật TTATGTĐB 2024: Chỉ cấm vượt khi xe ưu tiên đang phát tín hiệu đi làm nhiệm vụ.'
+      };
+    }
+    if (/cứu\s+thương\s+đang\s+phát\s+tín\s+hiệu\s+ưu\s+tiên/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xe ưu tiên ĐANG phát vs KHÔNG phát tín hiệu',
+        formula: 'Xe cứu thương ĐANG phát tín hiệu ưu tiên → KHÔNG ĐƯỢC VƯỢT (phải giảm tốc, nép phải hoặc dừng nhường đường). Khác với câu xe CSGT không phát tín hiệu (được vượt khi an toàn).',
+        rule: 'Câu điểm liệt · Luật TTATGTĐB 2024: Phải nhường đường ngay khi xe ưu tiên phát tín hiệu.'
+      };
+    }
+
+    // --- 18. Đường ngang đường sắt (Câu 99, 100, 101) ---
+    if (/đường\s+ngang\s+không\s+có\s+người\s+gác,\s*chắn\s+đường\s+bộ/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Đường sắt không rào chắn vs Có rào chắn',
+        formula: 'Không có người gác/chắn/chuông/đèn → dừng bên phải trước vạch dừng, QUAN SÁT HAI PHÍA, không có tàu mới đi qua. Khác với khi có đèn đỏ/chuông/chắn đóng thì bắt buộc dừng chờ.',
+        rule: 'Luật TTATGTĐB 2024: Phương tiện đường sắt luôn có quyền ưu tiên tuyệt đối tại đường ngang.'
+      };
+    }
+    if (/hư\s+hỏng,\s*bị\s+tai\s+nạn\s+trên\s+đường\s+ngang/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Sự cố trên đường sắt',
+        formula: 'Xe bị hỏng/mắc kẹt không di chuyển được trên đường sắt → ưu tiên hàng đầu là NGAY LẬP TỨC BÁO HIỆU ĐỂ DỪNG TÀU và bảo đảm an toàn.',
+        rule: 'Luật TTATGTĐB 2024: Báo hiệu dừng tàu kịp thời để tránh tai nạn đường sắt.'
+      };
+    }
+
+    // --- 19. Đường cao tốc: Nhập làn vs Ra khỏi vs Làn dừng khẩn cấp vs Sự cố 150m (Câu 112, 114, 116, 117, 248, 249, 250) ---
+    if (/xe\s+ưu\s+tiên\s+đi\s+làm\s+nhiệm\s+vụ\s+khẩn\s+cấp\s+được\s+đi\s+ngược\s+chiều/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Làn dừng khẩn cấp trên cao tốc',
+        formula: 'Xe ưu tiên làm nhiệm vụ khẩn cấp CHỈ được đi ngược chiều trên LÀN DỪNG XE KHẨN CẤP. Khác với xe thường: không được chạy vào làn này khi ùn tắc (Câu 116) và chỉ dừng khi gặp sự cố (Câu 250).',
+        rule: 'Luật TTATGTĐB 2024: Quy định chặt chẽ việc sử dụng làn dừng khẩn cấp trên cao tốc.'
+      };
+    }
+    if (/gặp\s+sự\s+cố\s+kỹ\s+thuật\s+trên\s+đường\s+cao\s+tốc/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Mốc 150 m khi gặp sự cố trên cao tốc',
+        formula: 'Xe hỏng trên cao tốc không vào được làn khẩn cấp → bật đèn khẩn cấp và đặt biển/đèn cảnh báo phía sau tối thiểu 150 MÉT (mốc mới của Luật 2024).',
+        rule: 'Khác với trong hầm đường bộ (đưa vào vị trí dừng khẩn cấp, đặt cảnh báo khoảng cách an toàn).'
+      };
+    }
+    if (/ùn\s+tắc\s+trên\s+đường\s+cao\s+tốc\s+có\s+làn\s+dừng\s+xe\s+khẩn\s+cấp/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Chạy vs Dừng ở làn khẩn cấp cao tốc',
+        formula: 'Khi ùn tắc trên cao tốc, xe thường KHÔNG được chạy vào làn dừng khẩn cấp. Làn này chỉ dành cho xe gặp sự cố/khẩn cấp (Câu 250) hoặc xe ưu tiên làm nhiệm vụ (Câu 112).',
+        rule: 'Luật TTATGTĐB 2024: Giữ thông thoáng làn dừng khẩn cấp cho lực lượng cứu hộ, cứu nạn.'
+      };
+    }
+    if (/nhập\s+vào\s+(?:làn\s+đường\s+của\s+)?đường\s+cao\s+tốc/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Nhập vào vs Ra khỏi đường cao tốc',
+        formula: 'NHẬP VÀO cao tốc: nhường đường xe trên cao tốc, đi trên LÀN TĂNG TỐC rồi mới nhập làn. Ngược lại, RA KHỎI cao tốc: chuyển dần sang phải vào LÀN GIẢM TỐC rồi mới ra.',
+        rule: 'Luật TTATGTĐB 2024: Vào dùng làn tăng tốc; Ra dùng làn giảm tốc.'
+      };
+    }
+    if (/ra\s+khỏi\s+đường\s+cao\s+tốc/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Ra khỏi vs Nhập vào đường cao tốc',
+        formula: 'RA KHỎI cao tốc: tìm biển "lối ra", chuyển dần sang làn bên phải, đi vào LÀN GIẢM TỐC trước khi rời cao tốc. Ngược lại, NHẬP VÀO phải dùng LÀN TĂNG TỐC.',
+        rule: 'Nếu đã lỡ vượt quá lối ra, tuyệt đối không lùi mà đi tiếp đến lối ra kế tiếp (Câu 115).'
+      };
+    }
+
+    // --- 20. Độ tuổi lái xe theo Luật 2024 (Câu 118–123) ---
+    if (/tuổi\s+tối\s+đa\s+của\s+người\s+lái\s+xe\s+ô\s+tô\s+chở\s+người.*trên\s+29\s+chỗ/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Tuổi TỐI ĐA vs TỐI THIỂU lái xe > 29 chỗ',
+        formula: 'Câu này hỏi tuổi TỐI ĐA → Nam đủ 57 tuổi, Nữ đủ 55 tuổi (Luật 2024 tăng từ 55/50 lên 57/55). Đừng nhầm với Câu 120 hỏi tuổi TỐI THIỂU hạng D là 27 tuổi.',
+        rule: 'Luật TTATGTĐB 2024: Hạng D (>29 chỗ, giường nằm) tối thiểu 27 tuổi, tối đa Nam 57 / Nữ 55.'
+      };
+    }
+    if (/theo\s+quy\s+định\s+về\s+độ\s+tuổi.*(?:hạng\s+C1|3\.500\s*kg|125\s*cm3|hạng\s+D2|hạng\s+D\b)/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Bảng độ tuổi cấp GPLX (Luật 2024)',
+        formula: 'Bậc thang độ tuổi tối thiểu: 16 tuổi (xe gắn máy) → 18 tuổi (A1, A, B, C1) → 21 tuổi (C, BE) → 24 tuổi (D1, D2) → 27 tuổi (D: >29 chỗ, giường nằm).',
+        rule: 'Lưu ý: C1 là 18 tuổi, D2 (16–29 chỗ) là 24 tuổi, D (>29 chỗ) là 27 tuổi (khác tuổi tối đa 57/55).'
+      };
+    }
+    if (/người\s+đủ\s+16\s+tuổi\s+đến\s+dưới\s+18\s+tuổi/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Độ tuổi 16–18 vs Đủ 18 tuổi',
+        formula: 'Đủ 16 đến dưới 18 tuổi CHỈ được lái XE GẮN MÁY (dung tích < 50 cm³ hoặc công suất điện ≤ 4 kW). Từ đủ 18 tuổi mới được thi hạng A1 (đến 125 cm³), A, B, C1.',
+        rule: 'Luật TTATGTĐB 2024: 16 tuổi = xe gắn máy; 18 tuổi = A1, A, B, C1.'
+      };
+    }
+
+    // --- 21. Phân hạng GPLX theo Luật 2024 (Câu 124–135) ---
+    if (/hạng\s+A1\s+không\s+được\s+phép\s+điều\s+khiển/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Hạng A1 vs Hạng A vs Hạng B1 (Luật 2024)',
+        formula: 'Hạng A1 chỉ lái mô tô 2 bánh đến 125 cm³ → KHÔNG được lái XE MÔ TÔ BA BÁNH (xe 3 bánh thuộc hạng B1 mới).',
+        rule: 'Luật TTATGTĐB 2024: A1 = 2 bánh ≤ 125 cm³; A = 2 bánh > 125 cm³ (+ A1); B1 = mô tô 3 bánh.'
+      };
+    }
+    if (/hạng\s+A1\s+được\s+cấp\s+sau\s+ngày\s+01\/01\/2025/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Hạng A1 mới vs Hạng A (Luật 2024)',
+        formula: 'Từ 01/01/2025, hạng A1 giới hạn mô tô 2 bánh ĐẾN 125 cm³ (hoặc điện ≤ 11 kW) — thay vì dưới 175 cm³ như trước. Trên 125 cm³ cần hạng A.',
+        rule: 'Luật TTATGTĐB 2024: A1 ≤ 125 cm³; A > 125 cm³ và gồm cả A1.'
+      };
+    }
+    if (/hạng\s+A\s+được\s+phép\s+điều\s+khiển/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Hạng A vs Hạng A1 (Luật 2024)',
+        formula: 'Hạng A lái được mô tô 2 bánh TRÊN 125 cm³ (điện > 11 kW) và BAO GỒM CẢ các loại xe của hạng A1 → chọn Cả hai ý trên.',
+        rule: 'Luật TTATGTĐB 2024: A1 giới hạn ≤ 125 cm³; hạng A không giới hạn dung tích 2 bánh.'
+      };
+    }
+    if (/hạng\s+(?:B|C1|C)\s+được\s+(?:phép\s+)?điều\s+khiển/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Hạng B vs C1 vs C (Luật 2024)',
+        formula: 'Tách theo mốc tải trọng: B = tải ≤ 3.500 kg (và chở ≤ 8 chỗ); C1 = tải trên 3.500 đến 7.500 kg; C = tải TRÊN 7.500 kg (và lái được cả xe hạng B, C1).',
+        rule: 'Luật TTATGTĐB 2024: C1 không vượt quá 7.500 kg; hạng C trên 7.500 kg (chọn Cả hai ý trên).'
+      };
+    }
+    if (/hạng\s+(?:D1|D2|D)\s+được\s+điều\s+khiển/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Hạng D1 vs D2 vs D (Luật 2024)',
+        formula: 'Tách theo số chỗ (không kể lái): D1 = trên 08 đến 16 chỗ; D2 = trên 16 đến 29 chỗ; D = TRÊN 29 chỗ và xe giường nằm.',
+        rule: 'Lưu ý: Hạng lớn luôn lái được xe của hạng nhỏ hơn (B, C1, D1, D2).'
+      };
+    }
+    if (/hạng\s+(?:BE|CE|DE)\s+được\s+điều\s+khiển/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Hạng BE vs CE vs DE (Luật 2024)',
+        formula: 'Cả 3 hạng đều kéo rơ moóc > 750 kg theo hạng gốc tương ứng. Điểm phân biệt riêng: CE thêm "đầu kéo kéo sơ mi rơ moóc"; DE thêm "ô tô chở khách nối toa".',
+        rule: 'Mẹo nhớ: B/C/D kéo rơ moóc ≤ 750 kg; thêm chữ E (BE, CE, DE) là kéo rơ moóc > 750 kg.'
+      };
+    }
+
+    // --- 22. Phục hồi 12 điểm GPLX: Chưa trừ hết vs Đã trừ hết (Câu 140, 141) ---
+    if (/chưa\s+bị\s+trừ\s+hết\s+12\s+điểm.*phục\s+hồi/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Phục hồi điểm: Chưa hết vs Đã hết điểm',
+        formula: 'CHƯA bị trừ hết 12 điểm → tự động phục hồi sau 12 THÁNG không bị trừ thêm điểm nào. Khác với trường hợp ĐÃ TRỪ HẾT ĐIỂM (chờ ít nhất 06 tháng + phải thi kiểm tra kiến thức pháp luật).',
+        rule: 'Luật TTATGTĐB 2024: Chưa hết = 12 tháng tự phục hồi; Hết điểm = chờ 06 tháng + kiểm tra đạt.'
+      };
+    }
+    if (/đã\s+bị\s+trừ\s+hết\s+điểm.*phục\s+hồi/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Phục hồi điểm: Đã hết vs Chưa hết điểm',
+        formula: 'ĐÃ bị trừ hết điểm → phải chờ ít nhất 06 THÁNG và tham gia KIỂM TRA KIẾN THỨC PHÁP LUẬT đạt yêu cầu mới được phục hồi 12 điểm. Khác với chưa trừ hết (12 tháng tự phục hồi).',
+        rule: 'Luật TTATGTĐB 2024: Đừng chọn đáp án 12 tháng cho trường hợp đã bị trừ hết điểm.'
+      };
+    }
+
+    // --- 23. Khoảng cách an toàn tối thiểu giữa 2 xe (Câu 158–162) ---
+    if (/cự\s+ly\s+tối\s+thiểu\s+giữa\s+hai\s+xe.*tốc\s+độ/i.test(qText) || /tốc\s+độ\s+dưới\s+60\s*km\/h.*khoảng\s+cách\s+an\s+toàn/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Bảng khoảng cách an toàn (60 – 120 km/h)',
+        formula: '4 mốc khoảng cách chuẩn: 60 km/h → 35 m | (60–80] → 55 m | (80–100] → 70 m | (100–120] → 100 m | Dưới 60 km/h → chủ động giữ khoảng cách phù hợp.',
+        rule: 'Mẹo tính nhanh: Lấy mốc tốc độ lớn trừ 30 sẽ ra số gần nhất với đáp án đúng (60−30≈35; 80−30≈55; 100−30=70; 120−30≈100).'
+      };
+    }
+
+    // --- 24. Thời gian lái xe kinh doanh vận tải: Liên tục vs 1 ngày (Câu 171, 172) ---
+    if (/thời\s+gian\s+lái\s+xe\s+liên\s+tục/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Lái liên tục vs Làm việc trong 1 ngày',
+        formula: 'Thời gian lái xe LIÊN TỤC tối đa là 04 GIỜ. Khác với tổng thời gian lái xe trong 1 NGÀY là không quá 10 GIỜ (và không quá 48 giờ/tuần theo Luật 2024).',
+        rule: 'Mẹo nhớ: Liên tục = 4 giờ; Trong 1 ngày = 10 giờ.'
+      };
+    }
+    if (/thời\s+gian\s+làm\s+việc\s+của\s+người\s+lái\s+xe.*trong\s+một\s+ngày/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Trong 1 ngày vs Lái liên tục',
+        formula: 'Tổng thời gian lái xe trong MỘT NGÀY tối đa là 10 GIỜ. Khác với thời gian lái LIÊN TỤC không quá 04 GIỜ.',
+        rule: 'Luật TTATGTĐB 2024: Liên tục ≤ 4 giờ; Trong 1 ngày ≤ 10 giờ; Trong 1 tuần ≤ 48 giờ.'
+      };
+    }
+
+    // --- 25. Tai nạn: Người gây tai nạn vs Người có mặt (Câu 194, 195) ---
+    if (/gây\s+ra\s+tai\s+nạn\s+giao\s+thông.*trách\s+nhiệm\s+gì/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Người gây tai nạn vs Người có mặt',
+        formula: 'Người GÂY tai nạn / liên quan phải dừng ngay xe, giữ nguyên hiện trường, cấp cứu, ở lại hiện trường và trình báo (chọn Cả ba ý trên). Khác với người có mặt chỉ hỗ trợ cứu chữa, báo tin và bảo vệ hiện trường.',
+        rule: 'Luật TTATGTĐB 2024: Bỏ trốn sau khi gây tai nạn bị nghiêm cấm tuyệt đối.'
+      };
+    }
+    if (/người\s+có\s+mặt\s+tại\s+nơi\s+xảy\s+ra\s+vụ\s+tai/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Người có mặt vs Người gây tai nạn',
+        formula: 'Người CÓ MẶT tại hiện trường có trách nhiệm giúp đỡ cứu chữa, báo tin Công an/Y tế/UBND, tham gia bảo vệ hiện trường & tài sản và cung cấp thông tin khi được yêu cầu.',
+        rule: 'Khác với người gây tai nạn (phải dừng xe, ở lại hiện trường và chịu trách nhiệm pháp lý).'
+      };
+    }
+
+    // --- 26. Kỹ thuật lái xe: Số tự động vs Số sàn; Lên dốc vs Xuống dốc vs Dừng dốc; Rẽ trái/phải; Tăng/Giảm số ---
+    if (/vào\s+số\s+để\s+khởi\s+hành\s+xe\s+ô\s+tô\s+có\s+số\s+tự\s+động/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Khởi hành Số tự động vs Số cơ khí',
+        formula: 'Khởi hành SỐ TỰ ĐỘNG: đạp hết PHANH CHÂN → vào số → nhả phanh đỗ. Khác với SỐ CƠ KHÍ (Câu 209): đạp hết ly hợp (côn) → vào số 1 → nhả phanh tay → giữ 1/2 côn ~3 giây.',
+        rule: 'Xe số tự động chỉ dùng chân phải điều khiển phanh và ga, không dùng chân trái.'
+      };
+    }
+    if (/khởi\s+hành\s+ô\s+tô\s+sử\s+dụng\s+hộp\s+số\s+cơ\s+khí/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Khởi hành Số cơ khí vs Số tự động',
+        formula: 'Khởi hành SỐ CƠ KHÍ: đạp hết côn → vào số 1 → nhả phanh tay → tăng ga nhẹ và nhả từ từ 1/2 côn giữ ~3 giây. Khác với số tự động chỉ cần đạp hết phanh chân rồi vào số.',
+        rule: 'Nhớ trình tự côn – số 1 – nhả phanh tay – giữ 1/2 côn để xe không tắt máy.'
+      };
+    }
+    if (/điều\s+khiển\s+ô\s+tô\s+lên\s+dốc\s+cao/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Lên dốc vs Xuống dốc vs Dừng xe trên dốc',
+        formula: 'LÊN DỐC CAO: về số thấp từ CHÂN DỐC, gần đỉnh dốc đi chậm sát phải và báo còi/đèn. Khác với XUỐNG DỐC (về số thấp + nhả ga + phanh chân) và DỪNG KHI XUỐNG DỐC (đạp phanh sớm và mạnh hơn).',
+        rule: 'Cả lên dốc lẫn xuống dốc đều phải dùng số thấp, không cắt côn thả trôi.'
+      };
+    }
+    if (/khi\s+xuống\s+dốc,\s*muốn\s+dừng\s+xe/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Dừng xe khi xuống dốc vs Xuống dốc thường',
+        formula: 'Muốn DỪNG XE khi đang xuống dốc: đạp phanh SỚM VÀ MẠNH HƠN đường bằng, về số 1 + 1/2 côn đến chỗ dừng, dừng hẳn mới về N và kéo phanh đỗ.',
+        rule: 'Khác với xuống dốc chạy bình thường (chỉ về số thấp, nhả ga kết hợp phanh chân để hãm tốc).'
+      };
+    }
+    if (/(?:điều\s+khiển\s+(?:xe\s+)?ô\s+tô\s+xuống\s+(?:đường\s+)?dốc\s+dài|giảm\s+tốc\s+độ\s+khi\s+ô\s+tô\s+đi\s+xuống\s+đường\s+dốc\s+dài)/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Ô tô xuống dốc vs Xe tay ga xuống dốc',
+        formula: 'Ô tô (kể cả số sàn lẫn số tự động) khi xuống dốc dài: VỀ SỐ THẤP, nhả ga, kết hợp phanh chân để tận dụng phanh động cơ (tuyệt đối không về N hay đạp hết côn thả trôi).',
+        rule: 'Khác với xe mô tô tay ga xuống dốc (Câu 206): giữ tay ga phù hợp và phanh đồng thời cả 2 phanh.'
+      };
+    }
+    if (/xe\s+mô\s+tô\s+tay\s+ga\s+xuống\s+đường\s+dốc\s+dài/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Xe tay ga xuống dốc vs Ô tô xuống dốc',
+        formula: 'Xe mô tô TAY GA xuống dốc: GIỮ TAY GA Ở MỨC PHÙ HỢP (để không ngắt ly hợp ly tâm) và dùng cả phanh trước lẫn phanh sau; tuyệt đối không tắt máy hay nhả hết ga thả trôi.',
+        rule: 'Câu điểm liệt · Khác với ô tô là về số thấp và nhả ga.'
+      };
+    }
+    if (/điều\s+khiển\s+xe\s+ô\s+tô\s+rẽ\s+phải/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Rẽ phải vs Rẽ trái',
+        formula: 'RẼ PHẢI: báo tín hiệu rẽ phải từ khoảng cách an toàn, giảm tốc độ, quan sát trước–sau–BÊN PHẢI rồi rẽ từ từ. Khác với RẼ TRÁI cần đổi sang làn đường bên trái trước.',
+        rule: 'Luôn chuyển dần sang làn gần nhất với hướng rẽ trước khi chuyển hướng.'
+      };
+    }
+    if (/điều\s+khiển\s+xe\s+ô\s+tô\s+rẽ\s+trái/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Rẽ trái vs Rẽ phải',
+        formula: 'RẼ TRÁI: báo tín hiệu rẽ trái, giảm tốc độ, quan sát kỹ đặc biệt BÊN TRÁI và ĐỔI SANG LÀN ĐƯỜNG BÊN TRÁI trước khi rẽ. Khác với rẽ phải không cần đổi sang làn trái.',
+        rule: 'Khi chuyển hướng luôn nhường đường cho người đi bộ, xe thô sơ và xe đi ngược chiều.'
+      };
+    }
+    if (/điều\s+khiển\s+xe\s+tăng\s+số/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Tăng số vs Giảm số',
+        formula: 'TĂNG SỐ: tăng theo thứ tự từ thấp đến cao, KHÔNG nhìn xuống buồng lái (không vù ga). Khác với GIẢM SỐ (Câu 222) cần thêm thao tác "vù ga phù hợp với tốc độ".',
+        rule: 'Cả tăng số và giảm số đều tuyệt đối không nhìn xuống cần số.'
+      };
+    }
+    if (/điều\s+khiển\s+xe\s+giảm\s+số/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Giảm số vs Tăng số',
+        formula: 'GIẢM SỐ: giảm từ cao xuống thấp, không nhìn xuống buồng lái và có thêm thao tác VÙ GA PHÙ HỢP VỚI TỐC ĐỘ. Khác với TĂNG SỐ (Câu 221) không vù ga.',
+        rule: 'Nhớ cụm phân biệt: Giảm số = có "vù ga phù hợp với tốc độ".'
+      };
+    }
+
+    // --- 27. Niên hạn sử dụng ô tô: 25 năm vs 20 năm (Câu 277, 278) ---
+    if (/niên\s+hạn\s+sử\s+dụng\s+của\s+xe\s+ô\s+tô\s+tải/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Niên hạn Ô tô tải vs Ô tô chở người',
+        formula: 'Ô tô TẢI có niên hạn sử dụng không quá 25 NĂM. Khác với ô tô CHỞ NGƯỜI TRÊN 8 CHỖ là không quá 20 NĂM (ô tô chở người ≤ 8 chỗ không quy định niên hạn).',
+        rule: 'Mẹo nhớ: Tải = 25 năm; Chở người (> 8 chỗ) = 20 năm.'
+      };
+    }
+    if (/niên\s+hạn\s+sử\s+dụng\s+của\s+xe\s+ô\s+tô\s+chở\s+người/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Niên hạn Ô tô chở người vs Ô tô tải',
+        formula: 'Ô tô CHỞ NGƯỜI TRÊN 8 CHỖ (không kể lái) có niên hạn không quá 20 NĂM. Khác với ô tô TẢI là không quá 25 NĂM.',
+        rule: 'Mẹo nhớ: Chở người = 20 năm (ngắn hơn để an toàn); Tải = 25 năm.'
+      };
+    }
+
+    // --- 28. Cấu tạo & Công dụng các bộ phận ô tô (Câu 279–284, 291–294) ---
+    if (/công\s+dụng\s+của\s+động\s+cơ\s+xe\s+ô\s+tô/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Động cơ vs Truyền lực vs Ly hợp vs Hộp số',
+        formula: 'ĐỘNG CƠ: biến NHIỆT NĂNG → CƠ NĂNG làm trục khuỷu quay. Khác với Truyền lực (truyền mô-men tới bánh chủ động), Ly hợp (nối/ngắt động cơ–hộp số), Hộp số (đổi mô-men & lùi xe).',
+        rule: 'Từ khóa nhận diện: Động cơ = "nhiệt năng thành cơ năng".'
+      };
+    }
+    if (/công\s+dụng\s+hệ\s+thống\s+truyền\s+lực/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Truyền lực vs Ly hợp vs Hộp số',
+        formula: 'HỆ THỐNG TRUYỀN LỰC: truyền mô-men quay từ động cơ tới BÁNH XE CHỦ ĐỘNG. Khác với Ly hợp (chỉ truyền/ngắt từ động cơ đến HỘP SỐ) và Hộp số (thay đổi mô-men + chuyển động lùi).',
+        rule: 'Từ khóa nhận diện: Truyền lực = "truyền mô-men tới bánh xe chủ động".'
+      };
+    }
+    if (/công\s+dụng\s+ly\s+hợp\s*\(côn\)/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Ly hợp (côn) vs Hộp số vs Truyền lực',
+        formula: 'LY HỢP (CÔN): truyền hoặc NGẮT truyền động từ động cơ đến HỘP SỐ. Khác với Hộp số (thay đổi mô-men và giúp xe chuyển động lùi).',
+        rule: 'Từ khóa nhận diện: Ly hợp = "truyền hoặc ngắt... đến hộp số".'
+      };
+    }
+    if (/công\s+dụng\s+hộp\s+số\s+của\s+xe\s+ô\s+tô/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Hộp số vs Ly hợp vs Truyền lực',
+        formula: 'HỘP SỐ: truyền và thay đổi mô-men, cắt truyền động và bảo đảm xe CHUYỂN ĐỘNG LÙI. Chỉ có hộp số mới có chức năng đi lùi.',
+        rule: 'Từ khóa nhận diện: Hộp số = "chuyển động lùi".'
+      };
+    }
+    if (/công\s+dụng\s+hệ\s+thống\s+lái/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Hệ thống lái vs Hệ thống phanh',
+        formula: 'HỆ THỐNG LÁI: thay đổi HƯỚNG hoặc giữ xe chuyển động ổn định theo hướng xác định. Khác với Hệ thống phanh (giảm tốc, dừng và giữ xe đứng yên trên dốc).',
+        rule: 'Từ khóa nhận diện: Lái = "thay đổi hướng".'
+      };
+    }
+    if (/công\s+dụng\s+hệ\s+thống\s+phanh/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Hệ thống phanh vs Hệ thống lái',
+        formula: 'HỆ THỐNG PHANH: giảm tốc độ, dừng xe và giữ xe đứng yên trên dốc. Khác với Hệ thống lái (thay đổi hướng chuyển động).',
+        rule: 'Từ khóa nhận diện: Phanh = "giảm tốc độ, dừng và giữ đứng yên trên dốc".'
+      };
+    }
+    if (/ắc\s+quy\s+được\s+trang\s+bị\s+trên\s+xe\s+ô\s+tô/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Ắc quy vs Máy phát điện',
+        formula: 'ẮC QUY dùng để TÍCH TRỮ ĐIỆN NĂNG, cấp điện khi máy phát chưa làm việc. Ngược lại, MÁY PHÁT ĐIỆN dùng để PHÁT ĐIỆN cấp phụ tải và nạp ngược lại cho ắc quy.',
+        rule: 'Từ khóa nhận diện: Ắc quy = "tích trữ điện năng"; Máy phát = "phát điện và nạp cho ắc quy".'
+      };
+    }
+    if (/máy\s+phát\s+điện\s+được\s+trang\s+bị\s+trên\s+xe\s+ô\s+tô/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Máy phát điện vs Ắc quy',
+        formula: 'MÁY PHÁT ĐIỆN dùng để PHÁT ĐIỆN NĂNG cấp cho phụ tải và nạp điện cho ắc quy. Khác với ẮC QUY chỉ tích trữ điện khi máy phát chưa chạy.',
+        rule: 'Từ khóa nhận diện: Máy phát = "phát điện... và nạp cho ắc quy".'
+      };
+    }
+    if (/dây\s+đai\s+an\s+toàn\s+được\s+trang\s+bị\s+trên\s+xe\s+ô\s+tô/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Dây đai an toàn vs Túi khí',
+        formula: 'DÂY ĐAI AN TOÀN dùng để GIỮ CHẶT người lái và hành khách trên ghế khi xe dừng đột ngột. Khác với TÚI KHÍ dùng để giảm va đập và hấp thụ lực va chạm.',
+        rule: 'Nhớ tách rõ: Dây đai = giữ chặt trên ghế; Túi khí = giảm va đập & hấp thụ lực (Ý 2 và ý 3).'
+      };
+    }
+    if (/túi\s+khí\s+được\s+trang\s+bị\s+trên\s+xe\s+ô\s+tô/i.test(qText)) {
+      return {
+        tag: 'Phân biệt nhanh · Túi khí vs Dây đai an toàn',
+        formula: 'TÚI KHÍ giúp giảm khả năng va đập của cơ thể vào vật cứng trong xe và hấp thụ một phần lực va đập (Ý 2 và ý 3) — KHÔNG có chức năng giữ chặt trên ghế (đó là dây đai an toàn).',
+        rule: 'Nhớ tách rõ: Túi khí = giảm va đập & hấp thụ lực; Dây đai = giữ chặt trên ghế.'
+      };
+    }
+
+    return null;
+  }
+
+  function getQuestionExplanation(question) {
+    if (!question) return null;
+    return getSpeedTipExplanation(question) || getTheoryComparisonExplanation(question);
+  }
+
   return {
     OFFICIAL_60_CRITICAL_NUMS,
     DRIVING_CHAPTER_RANGES,
@@ -1399,6 +2083,8 @@
     shouldShuffleOptions,
     buildC1ExamQuestions,
     gradeC1Exam,
-    getSpeedTipExplanation
+    getSpeedTipExplanation,
+    getTheoryComparisonExplanation,
+    getQuestionExplanation
   };
 });
