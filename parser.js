@@ -42,6 +42,141 @@
     DURATION_SECONDS: 22 * 60
   };
 
+  /**
+   * Official Vietnam Driving License Exam Profiles
+   * Per Luật Trật tự, an toàn giao thông đường bộ 2024 (36/2024/QH15)
+   * & Thông tư 12/2025/TT-BCA (effective 2025).
+   *
+   * chapterQuotas corresponds to the 6 chapters of the 600-question bank
+   * (non-critical slots; + 1 random critical question = totalQuestions).
+   */
+  const LICENSE_EXAM_PROFILES = {
+    A1: {
+      code: 'A1',
+      label: 'Hạng A1',
+      group: 'moto',
+      vehicleDesc: 'Mô tô 2 bánh ≤ 125 cm³ (hoặc điện ≤ 11 kW)',
+      totalQuestions: 25,
+      passScore: 21,
+      durationMinutes: 19,
+      durationSeconds: 19 * 60,
+      chapterQuotas: [8, 1, 1, 0, 8, 6],
+      bankHint: 'Bộ 250 câu (hoặc lọc từ 600 câu, không gồm Chương IV cấu tạo ô tô)'
+    },
+    A: {
+      code: 'A',
+      label: 'Hạng A',
+      group: 'moto',
+      vehicleDesc: 'Mô tô 2 bánh > 125 cm³ (và các xe hạng A1)',
+      totalQuestions: 25,
+      passScore: 23,
+      durationMinutes: 19,
+      durationSeconds: 19 * 60,
+      chapterQuotas: [8, 1, 1, 0, 8, 6],
+      bankHint: 'Bộ 250 câu (hoặc lọc từ 600 câu, không gồm Chương IV cấu tạo ô tô)'
+    },
+    B1: {
+      code: 'B1',
+      label: 'Hạng B1',
+      group: 'moto',
+      vehicleDesc: 'Mô tô 3 bánh và các loại xe hạng A1',
+      totalQuestions: 25,
+      passScore: 23,
+      durationMinutes: 19,
+      durationSeconds: 19 * 60,
+      chapterQuotas: [8, 1, 1, 0, 8, 6],
+      bankHint: 'Bộ 300 câu (hoặc lọc từ 600 câu, không gồm Chương IV cấu tạo ô tô)'
+    },
+    B: {
+      code: 'B',
+      label: 'Hạng B',
+      group: 'car',
+      vehicleDesc: 'Ô tô chở người ≤ 8 chỗ (không kể lái), tải ≤ 3,5 tấn',
+      totalQuestions: 30,
+      passScore: 27,
+      durationMinutes: 20,
+      durationSeconds: 20 * 60,
+      chapterQuotas: [8, 1, 1, 1, 9, 9],
+      bankHint: 'Trọn bộ 600 câu · Gộp từ hạng B1 số tự động & B2 cũ'
+    },
+    C1: {
+      code: 'C1',
+      label: 'Hạng C1',
+      group: 'car',
+      vehicleDesc: 'Ô tô tải, chuyên dùng trên 3,5 đến 7,5 tấn',
+      totalQuestions: 35,
+      passScore: 32,
+      durationMinutes: 22,
+      durationSeconds: 22 * 60,
+      chapterQuotas: [10, 1, 2, 1, 10, 10],
+      bankHint: 'Trọn bộ 600 câu · Chuẩn Thông tư 12/2025/TT-BCA'
+    },
+    C: {
+      code: 'C',
+      label: 'Hạng C',
+      group: 'car',
+      vehicleDesc: 'Ô tô tải, chuyên dùng trên 7,5 tấn',
+      totalQuestions: 40,
+      passScore: 36,
+      durationMinutes: 24,
+      durationSeconds: 24 * 60,
+      chapterQuotas: [10, 1, 2, 1, 14, 11],
+      bankHint: 'Trọn bộ 600 câu · Chuẩn Thông tư 12/2025/TT-BCA'
+    },
+    D: {
+      code: 'D',
+      label: 'Hạng D1, D2, D',
+      shortLabel: 'Hạng D1/D2/D',
+      group: 'heavy',
+      vehicleDesc: 'Ô tô chở người trên 8 chỗ (9–16, 17–29, >29 chỗ, giường nằm)',
+      totalQuestions: 45,
+      passScore: 41,
+      durationMinutes: 26,
+      durationSeconds: 26 * 60,
+      chapterQuotas: [10, 1, 2, 1, 16, 14],
+      bankHint: 'Trọn bộ 600 câu · Chuẩn Thông tư 12/2025/TT-BCA'
+    },
+    E: {
+      code: 'E',
+      label: 'Hạng BE, C1E, CE, D1E, D2E, DE',
+      shortLabel: 'Hạng BE–DE',
+      group: 'heavy',
+      vehicleDesc: 'Kéo rơ moóc > 750 kg, sơ mi rơ moóc, xe khách nối toa',
+      totalQuestions: 45,
+      passScore: 41,
+      durationMinutes: 26,
+      durationSeconds: 26 * 60,
+      chapterQuotas: [10, 1, 2, 1, 16, 14],
+      bankHint: 'Trọn bộ 600 câu · Chuẩn Thông tư 12/2025/TT-BCA'
+    }
+  };
+
+  const LICENSE_CLASS_ORDER = ['A1', 'A', 'B1', 'B', 'C1', 'C', 'D', 'E'];
+
+  function getLicenseProfile(licenseCode) {
+    const key = String(licenseCode || 'C1').toUpperCase();
+    if (LICENSE_EXAM_PROFILES[key]) return LICENSE_EXAM_PROFILES[key];
+    if (/^D[12]?$/.test(key)) return LICENSE_EXAM_PROFILES.D;
+    if (/^(?:B|C1?|D[12]?)E$/.test(key)) return LICENSE_EXAM_PROFILES.E;
+    return LICENSE_EXAM_PROFILES.C1;
+  }
+
+  function detectDefaultLicenseClass(questions, filename) {
+    const name = String(filename || '');
+    if (/\b(?:BE|C1E|CE|D1E|D2E|DE)\b/i.test(name)) return 'E';
+    if (/\bD[12]\b|h[ạa]ng[\s_-]*D\b/i.test(name)) return 'D';
+    if (/\bC1\b/i.test(name)) return 'C1';
+    if (/h[ạa]ng[\s_-]*C\b|[\s_-]C[\s_.-]/i.test(name)) return 'C';
+    if (/\bB1\b/i.test(name)) return 'B1';
+    if (/\bB2\b|h[ạa]ng[\s_-]*B\b|[\s_-]B[\s_.-]/i.test(name)) return 'B';
+    if (/\bA1\b/i.test(name)) return 'A1';
+    if (/\bA2\b|h[ạa]ng[\s_-]*A\b/i.test(name)) return 'A';
+    const len = Array.isArray(questions) ? questions.length : 0;
+    if (len >= 180 && len <= 265) return 'A1';
+    if (len >= 280 && len <= 320) return 'B1';
+    return 'C1';
+  }
+
   const VALID_HEADER_TITLES = new Set([
     'CHƯƠNG MỞ ĐẦU VÀ CHƯƠNG 1',
     'CHƯƠNG 2 VÀ CHƯƠNG 3',
@@ -1148,18 +1283,31 @@
    * + 1 Ch.IV + 10 Ch.V + 10 Ch.VI = 35 questions) when the bank is the 600-question set,
    * and gracefully adapts to smaller or custom banks while ensuring critical question inclusion.
    */
-  function buildC1ExamQuestions(bank, filename) {
+  /**
+   * Builds a randomized driving license mock exam matching official Thông tư 12/2025/TT-BCA
+   * structure for any Vietnam license class (A1, A, B1, B, C1, C, D1/D2/D, BE–DE).
+   */
+  function buildDrivingExamQuestions(bank, filename, licenseCode = 'C1') {
     if (!Array.isArray(bank) || bank.length === 0) return [];
 
+    const profile = getLicenseProfile(licenseCode);
     const enriched = enrichDrivingMetadata(bank, filename);
-    const targetCount = Math.min(C1_EXAM_CONFIG.TOTAL_QUESTIONS, enriched.length);
-    const criticalPool = enriched.filter(q => q.isCritical);
-    const normalPool = enriched.filter(q => !q.isCritical);
+    const isDriving = isDrivingLicenseBank(enriched, filename);
+
+    // For moto classes (A1, A, B1) drawn from the full 600-question bank, exclude car mechanics Ch IV (264..300)
+    const eligiblePool = (profile.group === 'moto' && isDriving && enriched.length >= 400)
+      ? enriched.filter(q => !(q.originalNum >= 264 && q.originalNum <= 300))
+      : enriched;
+
+    const targetCount = Math.min(profile.totalQuestions, eligiblePool.length);
+    const criticalPool = eligiblePool.filter(q => q.isCritical);
+    const normalPool = eligiblePool.filter(q => !q.isCritical);
 
     const selected = [];
     const usedIds = new Set();
 
     function pickFrom(pool, count) {
+      if (count <= 0) return 0;
       const available = shuffleArray(pool.filter(q => !usedIds.has(q.id)));
       const take = available.slice(0, count);
       take.forEach(q => {
@@ -1174,13 +1322,16 @@
       pickFrom(criticalPool, 1);
     }
 
-    // 2. If 600-question driving bank structure is present, follow official C1 chapter quotas
-    const isDriving = isDrivingLicenseBank(enriched, filename);
+    // 2. Follow official chapter quotas when full 600-question driving bank structure is present
     if (isDriving && enriched.length >= 200) {
       for (let ci = 0; ci < DRIVING_CHAPTER_RANGES.length; ci++) {
         const range = DRIVING_CHAPTER_RANGES[ci];
+        const quota = (profile.chapterQuotas && typeof profile.chapterQuotas[ci] === 'number')
+          ? profile.chapterQuotas[ci]
+          : range.c1Quota;
+        if (quota <= 0) continue;
         const bucket = normalPool.filter(q => q.originalNum >= range.min && q.originalNum <= range.max);
-        pickFrom(bucket, range.c1Quota);
+        pickFrom(bucket, quota);
       }
     }
 
@@ -1189,22 +1340,27 @@
       pickFrom(normalPool, targetCount - selected.length);
     }
     if (selected.length < targetCount) {
-      pickFrom(enriched, targetCount - selected.length);
+      pickFrom(eligiblePool, targetCount - selected.length);
     }
 
-    // Randomize order of the 35 questions so the critical question isn't in a predictable slot
+    // Randomize order so the critical question isn't in a predictable slot
     return shuffleArray(selected);
   }
 
+  function buildC1ExamQuestions(bank, filename) {
+    return buildDrivingExamQuestions(bank, filename, 'C1');
+  }
+
   /**
-   * Grades a C1 exam submission.
-   * Passing condition:
-   *   - correct >= 32 (or proportional min(32, total))
+   * Grades a Vietnam driving license mock exam for any license class.
+   * Passing condition (Thông tư 12/2025/TT-BCA):
+   *   - correct >= profile.passScore (capped to total)
    *   - AND 0 wrong/unanswered critical questions (câu điểm liệt)
    */
-  function gradeC1Exam(questions, examAnswers, elapsedSec) {
+  function gradeDrivingExam(questions, examAnswers, elapsedSec, licenseCode = 'C1') {
+    const profile = getLicenseProfile(licenseCode);
     const total = questions.length;
-    const passScore = Math.min(C1_EXAM_CONFIG.PASS_SCORE, total);
+    const passScore = Math.min(profile.passScore, total);
     let correct = 0;
     let unanswered = 0;
     const criticalResults = [];
@@ -1253,11 +1409,13 @@
       } else if (criticalWrong.length > 0 && correct < passScore) {
         failReason = `Chưa đủ điểm (${correct}/${total}, cần tối thiểu ${passScore}/${total}) và sai câu điểm liệt (${critLabels})!`;
       } else {
-        failReason = `Chưa đủ số câu đúng (${correct}/${total}, cần tối thiểu ${passScore}/${total} câu để đạt).`;
+        failReason = `Chưa đủ số câu đúng (${correct}/${total}, cần tối thiểu ${passScore}/${total} câu để đạt ${profile.shortLabel || profile.label}).`;
       }
     }
 
     return {
+      licenseCode: profile.code,
+      licenseLabel: profile.shortLabel || profile.label,
       total,
       correct,
       wrong,
@@ -1270,6 +1428,10 @@
       elapsedSec: typeof elapsedSec === 'number' ? elapsedSec : 0,
       userAnswers
     };
+  }
+
+  function gradeC1Exam(questions, examAnswers, elapsedSec) {
+    return gradeDrivingExam(questions, examAnswers, elapsedSec, 'C1');
   }
 
   // =========================================================================
@@ -2104,6 +2266,10 @@
     OFFICIAL_60_CRITICAL_NUMS,
     DRIVING_CHAPTER_RANGES,
     C1_EXAM_CONFIG,
+    LICENSE_EXAM_PROFILES,
+    LICENSE_CLASS_ORDER,
+    getLicenseProfile,
+    detectDefaultLicenseClass,
     normalizeText,
     cleanDisplayText,
     isFrontMatterNoise,
@@ -2124,7 +2290,9 @@
     enrichDrivingMetadata,
     shouldShuffleOptions,
     buildC1ExamQuestions,
+    buildDrivingExamQuestions,
     gradeC1Exam,
+    gradeDrivingExam,
     getSpeedTipExplanation,
     getTheoryComparisonExplanation,
     getQuestionExplanation

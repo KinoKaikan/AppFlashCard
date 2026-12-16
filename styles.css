@@ -1262,6 +1262,216 @@ main.wide-mode {
   margin: 0 auto;
 }
 
+/* Active Driving License Class Bar in Workspace */
+.license-class-bar {
+  margin-top: 16px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  border: 1px solid var(--primary-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.license-bar-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.license-pill-tag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--primary);
+  padding: 3px 10px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.license-bar-meta {
+  font-size: 0.84rem;
+  color: var(--text-main);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* License Class Picker Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(22, 21, 19, 0.56);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  padding: 24px 26px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: fadeIn 0.2s ease forwards;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.modal-title {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.modal-sub {
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.modal-close-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-main);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+
+.modal-close-btn:hover {
+  color: var(--text-main);
+  border-color: var(--border-strong);
+}
+
+.license-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.license-option-card {
+  text-align: left;
+  background: var(--bg-main);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--font-sans);
+  transition: var(--transition);
+}
+
+.license-option-card:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.license-option-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 0 0 2px var(--primary-border);
+}
+
+.license-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.license-card-code {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.license-option-card.selected .license-card-code {
+  color: var(--primary);
+}
+
+.license-card-spec {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--primary-border);
+  padding: 2px 7px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.license-card-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.license-card-pass {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--text-faint);
+}
+
+.license-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.license-selected-summary {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  flex: 1;
+  min-width: 200px;
+}
+
+.license-modal-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Tiered Workspace Actions: 3 Featured Primary Study Modes + Compact Secondary Tools */
 .bank-actions-primary {
   display: grid;
@@ -3224,6 +3434,25 @@ main.wide-mode {
   .bank-actions-primary .btn-featured {
     width: 100%;
     padding: 12px 14px;
+  }
+  .license-class-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .license-class-bar .btn {
+    width: 100%;
+  }
+  .modal-card {
+    padding: 18px 16px;
+  }
+  .license-options-grid {
+    grid-template-columns: 1fr;
+  }
+  .license-modal-actions {
+    width: 100%;
+  }
+  .license-modal-actions .btn {
+    flex: 1;
   }
   .critical-study-strip {
     flex-direction: column;

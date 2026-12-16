@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=6.7">
+  <link rel="stylesheet" href="styles.css?v=6.8">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -90,6 +90,18 @@
             </div>
           </div>
 
+          <!-- Active Driving License Class Bar (Shown for driving decks; lets user switch class anytime) -->
+          <div class="license-class-bar" id="license-class-bar" style="display: none;">
+            <div class="license-bar-info">
+              <span class="license-pill-tag" id="active-license-tag">Hạng C1</span>
+              <span class="license-bar-meta" id="active-license-meta">Đề sát hạch 35 câu · 22 phút · Đạt ≥ 32/35 · Không sai câu điểm liệt</span>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btn-change-license-class" type="button">
+              <i data-lucide="sliders-horizontal"></i>
+              <span>Đổi hạng bằng</span>
+            </button>
+          </div>
+
           <!-- Primary Study Modes (3 Most-Used Actions Right Up Front) -->
           <div class="bank-actions-primary">
             <button class="btn btn-primary btn-featured" id="btn-start-study-ordered">
@@ -102,7 +114,7 @@
             </button>
             <button class="btn btn-ink btn-featured" id="btn-start-exam-c1">
               <i data-lucide="car"></i>
-              <span>Thi Thử Bằng Lái C1 (35 câu · 22 phút)</span>
+              <span id="btn-start-exam-label">Thi Thử Hạng C1 (35 câu · 22 phút)</span>
             </button>
           </div>
 
@@ -564,11 +576,11 @@
           </button>
         </div>
 
-        <!-- C1 Exam Sidebar (35-Question Palette & Submit) -->
+        <!-- Driving Exam Sidebar (Dynamic Question Palette & Submit) -->
         <aside class="c1-exam-sidebar" id="c1-exam-sidebar" style="display: none;">
           <div class="c1-sidebar-header">
             <div class="c1-sidebar-title">
-              <i data-lucide="layout-grid"></i> Bảng câu hỏi C1
+              <i data-lucide="layout-grid"></i> <span id="c1-sidebar-title-text">Bảng câu hỏi Hạng C1</span>
             </div>
             <div class="c1-answered-counter">
               Đã làm: <strong id="c1-answered-count">0</strong> / <span id="c1-total-count">35</span>
@@ -576,7 +588,7 @@
           </div>
 
           <div class="c1-palette-grid" id="c1-palette-grid">
-            <!-- 1..35 buttons generated dynamically -->
+            <!-- 1..N buttons generated dynamically -->
           </div>
 
           <div class="c1-palette-legend">
@@ -586,7 +598,7 @@
           </div>
 
           <div class="c1-rules-mini">
-            <div><i data-lucide="check-circle-2"></i> Đạt tối thiểu <strong>32/35 câu</strong></div>
+            <div><i data-lucide="check-circle-2"></i> Đạt tối thiểu <strong id="c1-rule-pass-text">32/35 câu</strong></div>
             <div><i data-lucide="alert-triangle"></i> <strong>Không sai</strong> câu điểm liệt</div>
           </div>
 
@@ -670,7 +682,7 @@
         <div class="summary-actions">
           <button class="btn btn-primary" id="btn-summary-new-c1" style="display: none;">
             <i data-lucide="car"></i>
-            <span>Làm đề C1 ngẫu nhiên mới (35 câu)</span>
+            <span id="summary-new-exam-text">Làm đề Hạng C1 ngẫu nhiên mới (35 câu)</span>
           </button>
           <button class="btn btn-ink" id="btn-summary-repeat-same">
             <i data-lucide="rotate-cw"></i>
@@ -747,12 +759,43 @@
     <img id="lightbox-img" src="" alt="Xem phóng to hình ảnh câu hỏi">
   </div>
 
+  <!-- Driving License Class Picker Modal (Luật TTATGTĐB 2024 & Thông tư 12/2025/TT-BCA) -->
+  <div class="modal-backdrop" id="license-picker-modal" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="license-modal-title">
+    <div class="modal-card license-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="license-modal-title">Chọn hạng bằng lái muốn học &amp; thi</h3>
+          <p class="modal-sub" id="license-modal-sub">Cấu trúc đề thi thử, thời gian và điểm đạt sẽ tự động chỉnh theo Thông tư 12/2025/TT-BCA.</p>
+        </div>
+        <button class="modal-close-btn" id="btn-close-license-modal" type="button" title="Đóng" aria-label="Đóng">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="license-options-grid" id="license-options-grid">
+        <!-- Dynamically rendered license class cards -->
+      </div>
+
+      <div class="license-modal-footer">
+        <div class="license-selected-summary" id="license-selected-summary">
+          Đề chuẩn Hạng C1: 35 câu · 22 phút · Đạt ≥ 32/35 (không sai câu điểm liệt).
+        </div>
+        <div class="license-modal-actions">
+          <button class="btn btn-outline btn-sm" id="btn-cancel-license-modal" type="button">Để sau</button>
+          <button class="btn btn-primary" id="btn-confirm-license-class" type="button">
+            <i data-lucide="check"></i> Áp dụng hạng bằng này
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Application Logic JS -->
-  <script src="parser.js?v=6.7"></script>
-  <script src="app.js?v=6.7"></script>
+  <script src="parser.js?v=6.8"></script>
+  <script src="app.js?v=6.8"></script>
 
 </body>
 </html>

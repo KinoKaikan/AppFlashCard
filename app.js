@@ -37,6 +37,8 @@
     masteredQuestionIds: [], // References active deck mastered question IDs
     flashcardIndex: 0,       // References active deck flashcard index
     studyOrderedIndex: 0,    // References last viewed index in 1..600 ordered study mode
+    activeLicenseClass: 'C1',// Selected Vietnam driving license class (A1, A, B1, B, C1, C, D, E)
+    pendingLicenseClass: 'C1',
     activeFlashcardBank: [],
 
     // Detail view pagination state
@@ -107,6 +109,17 @@
 
       // Bank Action Buttons
       btnStartExamC1: document.getElementById('btn-start-exam-c1'),
+      btnStartExamLabel: document.getElementById('btn-start-exam-label'),
+      licenseClassBar: document.getElementById('license-class-bar'),
+      activeLicenseTag: document.getElementById('active-license-tag'),
+      activeLicenseMeta: document.getElementById('active-license-meta'),
+      btnChangeLicenseClass: document.getElementById('btn-change-license-class'),
+      licensePickerModal: document.getElementById('license-picker-modal'),
+      licenseOptionsGrid: document.getElementById('license-options-grid'),
+      licenseSelectedSummary: document.getElementById('license-selected-summary'),
+      btnCloseLicenseModal: document.getElementById('btn-close-license-modal'),
+      btnCancelLicenseModal: document.getElementById('btn-cancel-license-modal'),
+      btnConfirmLicenseClass: document.getElementById('btn-confirm-license-class'),
       btnStartStudyOrdered: document.getElementById('btn-start-study-ordered'),
       orderedBankBtnCount: document.getElementById('ordered-bank-btn-count'),
       btnStartExam60: document.getElementById('btn-start-exam60'),
@@ -183,6 +196,8 @@
       quizSidePanel: document.getElementById('quiz-side-panel'),
       btnNextQ: document.getElementById('btn-next-q'),
       c1ExamSidebar: document.getElementById('c1-exam-sidebar'),
+      c1SidebarTitleText: document.getElementById('c1-sidebar-title-text'),
+      c1RulePassText: document.getElementById('c1-rule-pass-text'),
       c1AnsweredCount: document.getElementById('c1-answered-count'),
       c1TotalCount: document.getElementById('c1-total-count'),
       c1PaletteGrid: document.getElementById('c1-palette-grid'),
@@ -209,6 +224,7 @@
       statWrong: document.getElementById('stat-wrong'),
       c1ExtraStats: document.getElementById('c1-extra-stats'),
       btnSummaryNewC1: document.getElementById('btn-summary-new-c1'),
+      summaryNewExamText: document.getElementById('summary-new-exam-text'),
       btnSummaryRepeatSame: document.getElementById('btn-summary-repeat-same'),
       btnSummaryReviewSession: document.getElementById('btn-summary-review-session'),
       summaryRepeatText: document.getElementById('summary-repeat-text'),
@@ -881,6 +897,11 @@
     APP_STATE.masteredQuestionIds = activeDeck.masteredQuestionIds || [];
     APP_STATE.flashcardIndex = activeDeck.flashcardIndex || 0;
     APP_STATE.studyOrderedIndex = activeDeck.studyOrderedIndex || 0;
+    APP_STATE.activeLicenseClass = activeDeck.licenseClass || (
+      QP.detectDefaultLicenseClass
+        ? QP.detectDefaultLicenseClass(activeDeck.questions, activeDeck.name)
+        : 'C1'
+    );
     APP_STATE.activeFlashcardBank = APP_STATE.questionBank;
 
     try {
@@ -903,6 +924,9 @@
         activeDeck.flashcardIndex = APP_STATE.flashcardIndex;
       }
       activeDeck.studyOrderedIndex = APP_STATE.studyOrderedIndex || 0;
+      if (APP_STATE.activeLicenseClass) {
+        activeDeck.licenseClass = APP_STATE.activeLicenseClass;
+      }
       activeDeck.updatedAt = Date.now();
       dbPutDeck(activeDeck);
     }
@@ -975,15 +999,110 @@
     }
   }
 
-  async function saveQuestionBank(bank, filename) {
+  function isCurrentDeckDriving() {
+    return Boolean(QP.isDrivingLicenseBank && QP.isDrivingLicenseBank(APP_STATE.questionBank, APP_STATE.bankFilename));
+  }
+
+  function getActiveLicenseProfile() {
+    const parser = window.QuizParser || QP;
+    if (parser.getLicenseProfile) {
+      return parser.getLicenseProfile(APP_STATE.activeLicenseClass || 'C1');
+    }
+    return {
+      code: 'C1',
+      label: 'Hạng C1',
+      shortLabel: 'Hạng C1',
+      totalQuestions: 35,
+      passScore: 32,
+      durationMinutes: 22,
+      durationSeconds: 22 * 60
+    };
+  }
+
+  function renderLicensePickerOptions() {
+    if (!DOM.licenseOptionsGrid) return;
+    const parser = window.QuizParser || QP;
+    const order = parser.LICENSE_CLASS_ORDER || ['A1', 'A', 'B1', 'B', 'C1', 'C', 'D', 'E'];
+    const profiles = parser.LICENSE_EXAM_PROFILES || {};
+    const selectedCode = APP_STATE.pendingLicenseClass || APP_STATE.activeLicenseClass || 'C1';
+
+    DOM.licenseOptionsGrid.innerHTML = '';
+    order.forEach(code => {
+      const p = profiles[code];
+      if (!p) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `license-option-card${code === selectedCode ? ' selected' : ''}`;
+      btn.setAttribute('data-license', code);
+      btn.innerHTML = `
+        <div class="license-card-top">
+          <span class="license-card-code">${escapeHTML(p.label)}</span>
+          <span class="license-card-spec">${p.totalQuestions} câu · ${p.durationMinutes}p</span>
+        </div>
+        <div class="license-card-desc">${escapeHTML(p.vehicleDesc)}</div>
+        <div class="license-card-pass">Đạt ≥ ${p.passScore}/${p.totalQuestions} · 1 câu điểm liệt (sai = trượt)</div>
+      `;
+      btn.addEventListener('click', () => {
+        APP_STATE.pendingLicenseClass = code;
+        renderLicensePickerOptions();
+      });
+      btn.addEventListener('dblclick', () => {
+        APP_STATE.pendingLicenseClass = code;
+        confirmLicenseClassSelection();
+      });
+      DOM.licenseOptionsGrid.appendChild(btn);
+    });
+
+    const cur = parser.getLicenseProfile ? parser.getLicenseProfile(selectedCode) : null;
+    if (DOM.licenseSelectedSummary && cur) {
+      DOM.licenseSelectedSummary.textContent =
+        `Đề chuẩn ${cur.shortLabel || cur.label}: ${cur.totalQuestions} câu · ${cur.durationMinutes} phút · Đạt ≥ ${cur.passScore}/${cur.totalQuestions} · ${cur.bankHint}.`;
+    }
+  }
+
+  function openLicensePickerModal() {
+    if (!DOM.licensePickerModal) return;
+    APP_STATE.pendingLicenseClass = APP_STATE.activeLicenseClass || 'C1';
+    renderLicensePickerOptions();
+    DOM.licensePickerModal.style.display = 'flex';
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function closeLicensePickerModal() {
+    if (!DOM.licensePickerModal) return;
+    DOM.licensePickerModal.style.display = 'none';
+  }
+
+  function confirmLicenseClassSelection(explicitCode) {
+    const parser = window.QuizParser || QP;
+    const chosenCode = explicitCode || APP_STATE.pendingLicenseClass || APP_STATE.activeLicenseClass || 'C1';
+    const profile = parser.getLicenseProfile ? parser.getLicenseProfile(chosenCode) : getActiveLicenseProfile();
+    APP_STATE.activeLicenseClass = profile.code;
+    APP_STATE.pendingLicenseClass = profile.code;
+    saveCurrentDeckState();
+    closeLicensePickerModal();
+    showToast(
+      `Đã chọn ${profile.shortLabel || profile.label} — Đề thi thử ${profile.totalQuestions} câu · ${profile.durationMinutes} phút · Đạt ≥ ${profile.passScore}/${profile.totalQuestions}!`,
+      'car'
+    );
+  }
+
+  async function saveQuestionBank(bank, filename, options = {}) {
     if (!Array.isArray(APP_STATE.decks)) APP_STATE.decks = [];
 
     const existingIndex = APP_STATE.decks.findIndex(d => d.name.toLowerCase() === filename.toLowerCase());
     let targetDeck;
+    const isDriving = Boolean(QP.isDrivingLicenseBank && QP.isDrivingLicenseBank(bank, filename));
+    const defaultLicense = isDriving && QP.detectDefaultLicenseClass
+      ? QP.detectDefaultLicenseClass(bank, filename)
+      : undefined;
 
     if (existingIndex !== -1) {
       targetDeck = APP_STATE.decks[existingIndex];
       targetDeck.questions = bank;
+      if (isDriving && !targetDeck.licenseClass) {
+        targetDeck.licenseClass = defaultLicense;
+      }
       targetDeck.updatedAt = Date.now();
       APP_STATE.activeDeckId = targetDeck.id;
     } else {
@@ -994,6 +1113,8 @@
         masteredQuestionIds: [],
         wrongQuestions: [],
         flashcardIndex: 0,
+        studyOrderedIndex: 0,
+        licenseClass: defaultLicense,
         createdAt: Date.now(),
         updatedAt: Date.now()
       };
@@ -1005,6 +1126,10 @@
     await dbPutDeck(targetDeck);
     trySaveDecksToLocalStorage(APP_STATE.decks);
     updateUIState();
+
+    if (options.promptLicenseSelection && isCurrentDeckDriving()) {
+      openLicensePickerModal();
+    }
   }
 
   function switchActiveDeck(deckId) {
@@ -1080,6 +1205,10 @@
       row.className = `toc-deck-row ${isActive ? 'active' : ''}`;
 
       const metaBits = [`Đã thuộc ${masteredCount}/${totalQ} (${percent}%)`];
+      if (deck.licenseClass && QP.getLicenseProfile && QP.isDrivingLicenseBank && QP.isDrivingLicenseBank(deck.questions || [], deck.name || '')) {
+        const lp = QP.getLicenseProfile(deck.licenseClass);
+        metaBits.unshift(lp.shortLabel || lp.label);
+      }
       if (imgCount > 0) metaBits.push(`${imgCount} hình`);
       if (critCount > 0) metaBits.push(`${critCount} điểm liệt`);
 
@@ -1188,6 +1317,29 @@
             if (DOM.wrongCountBtn) DOM.wrongCountBtn.textContent = wrongSize;
           } else {
             DOM.btnStartWrong.style.display = 'none';
+          }
+        }
+
+        // Update Driving License Class Bar & Dynamic Exam CTA
+        const isDriving = isCurrentDeckDriving();
+        const licProfile = getActiveLicenseProfile();
+        const licShort = licProfile.shortLabel || licProfile.label;
+        if (DOM.licenseClassBar) {
+          if (isDriving) {
+            DOM.licenseClassBar.style.display = 'flex';
+            if (DOM.activeLicenseTag) DOM.activeLicenseTag.textContent = licShort;
+            if (DOM.activeLicenseMeta) {
+              DOM.activeLicenseMeta.textContent =
+                `Đề sát hạch ${licProfile.totalQuestions} câu · ${licProfile.durationMinutes} phút · Đạt ≥ ${licProfile.passScore}/${licProfile.totalQuestions} · Không sai câu điểm liệt`;
+            }
+          } else {
+            DOM.licenseClassBar.style.display = 'none';
+          }
+        }
+        if (DOM.btnStartExamC1) {
+          DOM.btnStartExamC1.style.display = isDriving ? 'inline-flex' : 'none';
+          if (DOM.btnStartExamLabel) {
+            DOM.btnStartExamLabel.textContent = `Thi Thử ${licShort} (${licProfile.totalQuestions} câu · ${licProfile.durationMinutes} phút)`;
           }
         }
 
@@ -1557,7 +1709,7 @@
         const imgCount = questions.filter(q => q.images && q.images.length > 0).length;
         const critCount = questions.filter(q => q.isCritical).length;
 
-        await saveQuestionBank(questions, filename);
+        await saveQuestionBank(questions, filename, { promptLicenseSelection: true });
         setUploadProgress(false);
         showToast(
           `Đã nạp ${questions.length} câu hỏi! (${validCount} đáp án, ${imgCount} hình ảnh${critCount > 0 ? `, ${critCount} điểm liệt` : ''})`,
@@ -1771,7 +1923,7 @@
 
       const validCount = questions.filter(q => q.correctIndex !== -1 && q.options.some(o => o.isCorrect)).length;
       const imgCount = questions.filter(q => q.images && q.images.length > 0).length;
-      await saveQuestionBank(questions, filename);
+      await saveQuestionBank(questions, filename, { promptLicenseSelection: true });
       setUploadProgress(false);
       showToast(`Đã nạp thành công ${questions.length} câu hỏi! (${validCount} đáp án${imgCount > 0 ? `, ${imgCount} hình ảnh` : ''})`, 'check-circle-2');
       showView(DOM.viewUpload);
@@ -1957,7 +2109,7 @@
         const validCount = questions.filter(q => q.answerDetected).length;
         const critCount = questions.filter(q => q.isCritical).length;
 
-        await saveQuestionBank(questions, filename);
+        await saveQuestionBank(questions, filename, { promptLicenseSelection: true });
         setUploadProgress(false);
         showToast(
           `Đã nạp ${questions.length} câu hỏi! (${validCount} đáp án, ${extractedImgCount} hình ảnh${critCount > 0 ? `, ${critCount} điểm liệt` : ''})`,
@@ -2010,7 +2162,7 @@
         }
         const validCount = questions.filter(q => q.answerDetected).length;
         const critCount = questions.filter(q => q.isCritical).length;
-        await saveQuestionBank(questions, filename);
+        await saveQuestionBank(questions, filename, { promptLicenseSelection: true });
         showToast(
           `Đã nạp ${questions.length} câu hỏi! (${validCount} đáp án${critCount > 0 ? `, ${critCount} điểm liệt` : ''})`,
           'check-circle-2'
@@ -2191,7 +2343,7 @@
       }
 
       const validCount = questions.filter(q => q.correctIndex !== -1 && q.options.some(o => o.isCorrect)).length;
-      await saveQuestionBank(questions, filename);
+      await saveQuestionBank(questions, filename, { promptLicenseSelection: true });
       showToast(`Đã nạp thành công ${questions.length} câu hỏi! (${validCount} câu nhận diện đáp án)`, 'check-circle-2');
       showView(DOM.viewUpload);
     } catch (err) {
@@ -2261,14 +2413,16 @@
       updateExamTimerUI();
 
       if (session.remainingSec === 300) {
-        showToast('⏰ Còn 5 phút làm bài thi hạng C1!', 'clock');
+        const lp = getActiveLicenseProfile();
+        showToast(`⏰ Còn 5 phút làm bài thi ${lp.shortLabel || lp.label}!`, 'clock');
       } else if (session.remainingSec === 60) {
         showToast('⚠️ Chỉ còn 1 phút! Hãy kiểm tra lại bài làm.', 'alert-triangle');
       }
 
       if (session.remainingSec <= 0) {
+        const lp = getActiveLicenseProfile();
         stopExamTimer();
-        showToast('⏰ Đã hết 22 phút làm bài! Hệ thống tự động nộp bài.', 'clock');
+        showToast(`⏰ Đã hết ${lp.durationMinutes} phút làm bài! Hệ thống tự động nộp bài.`, 'clock');
         submitC1Exam(true);
       }
     }, 1000);
@@ -2433,17 +2587,22 @@
     let sourcePool = [];
     let sessionQuestions = [];
 
+    const activeProfile = getActiveLicenseProfile();
+    const activeLicShort = activeProfile.shortLabel || activeProfile.label;
+
     if (mode === 'EXAM_C1') {
       if (APP_STATE.questionBank.length === 0) {
-        showToast('Vui lòng nạp bộ câu hỏi trước khi thi thử C1!', 'alert-circle');
+        showToast('Vui lòng nạp bộ câu hỏi trước khi thi thử!', 'alert-circle');
         return;
       }
-      sessionQuestions = QP.buildC1ExamQuestions
-        ? QP.buildC1ExamQuestions(APP_STATE.questionBank, APP_STATE.bankFilename)
-        : shuffleArray(APP_STATE.questionBank).slice(0, Math.min(35, APP_STATE.questionBank.length));
+      sessionQuestions = QP.buildDrivingExamQuestions
+        ? QP.buildDrivingExamQuestions(APP_STATE.questionBank, APP_STATE.bankFilename, activeProfile.code)
+        : (QP.buildC1ExamQuestions
+            ? QP.buildC1ExamQuestions(APP_STATE.questionBank, APP_STATE.bankFilename)
+            : shuffleArray(APP_STATE.questionBank).slice(0, Math.min(activeProfile.totalQuestions, APP_STATE.questionBank.length)));
 
       if (sessionQuestions.length === 0) {
-        showToast('Không đủ câu hỏi để tạo đề thi C1!', 'alert-circle');
+        showToast(`Không đủ câu hỏi để tạo đề thi ${activeLicShort}!`, 'alert-circle');
         return;
       }
     } else if (mode === 'STUDY_ORDERED') {
@@ -2513,7 +2672,7 @@
     }
 
     const processedQuestions = sessionQuestions.map(prepareQuestionOptions);
-    const c1Duration = (QP.C1_EXAM_CONFIG && QP.C1_EXAM_CONFIG.DURATION_SECONDS) || (22 * 60);
+    const examDuration = activeProfile.durationSeconds || (22 * 60);
     let initialIndex = 0;
     if (mode === 'STUDY_ORDERED') {
       const savedIdx = typeof APP_STATE.studyOrderedIndex === 'number' ? APP_STATE.studyOrderedIndex : 0;
@@ -2522,6 +2681,7 @@
 
     APP_STATE.currentSession = {
       mode,
+      licenseCode: activeProfile.code,
       questions: processedQuestions,
       currentIndex: initialIndex,
       userAnswers: [],
@@ -2531,15 +2691,15 @@
       score: 0,
       isAnswered: false,
       timerInterval: null,
-      remainingSec: mode === 'EXAM_C1' ? c1Duration : 0,
-      totalDurationSec: mode === 'EXAM_C1' ? c1Duration : 0,
+      remainingSec: mode === 'EXAM_C1' ? examDuration : 0,
+      totalDurationSec: mode === 'EXAM_C1' ? examDuration : 0,
       c1Result: null
     };
 
     if (DOM.quizModeLabel) {
       if (mode === 'EXAM_C1') {
         const critCnt = processedQuestions.filter(q => q.isCritical).length;
-        DOM.quizModeLabel.textContent = `🚗 Sát Hạch Hạng C1 (${processedQuestions.length} câu${critCnt > 0 ? ' • Có điểm liệt' : ''})`;
+        DOM.quizModeLabel.textContent = `🚗 Sát Hạch ${activeLicShort} (${processedQuestions.length} câu${critCnt > 0 ? ' • Có điểm liệt' : ''})`;
       } else if (mode === 'STUDY_ORDERED') {
         DOM.quizModeLabel.textContent = `Học toàn bộ theo thứ tự (1–${processedQuestions.length})`;
       } else if (mode === 'CRITICAL_ALL') {
@@ -2562,8 +2722,11 @@
     renderCurrentQuestion();
 
     if (mode === 'EXAM_C1') {
+      if (DOM.c1SidebarTitleText) DOM.c1SidebarTitleText.textContent = `Bảng câu hỏi ${activeLicShort}`;
+      const reqPass = Math.min(activeProfile.passScore, processedQuestions.length);
+      if (DOM.c1RulePassText) DOM.c1RulePassText.textContent = `${reqPass}/${processedQuestions.length} câu`;
       startC1ExamTimer();
-      showToast('Bắt đầu làm đề thi hạng C1: 35 câu • 22 phút • Đạt ≥ 32/35 và không sai câu điểm liệt!', 'car');
+      showToast(`Bắt đầu thi thử ${activeLicShort}: ${processedQuestions.length} câu • ${activeProfile.durationMinutes} phút • Đạt ≥ ${reqPass}/${processedQuestions.length} và không sai câu điểm liệt!`, 'car');
     } else if (mode === 'STUDY_ORDERED') {
       showToast(`Đang học toàn bộ ${processedQuestions.length} câu — nhập số câu hoặc bấm bảng bên cạnh để chọn bất kỳ câu nào!`, 'compass');
     } else if (mode === 'CRITICAL_ALL') {
@@ -2807,21 +2970,26 @@
     stopExamTimer();
 
     const elapsedSec = Math.max(0, session.totalDurationSec - session.remainingSec);
-    const result = QP.gradeC1Exam
-      ? QP.gradeC1Exam(session.questions, session.examAnswers, elapsedSec)
-      : {
-          total,
-          correct: 0,
-          wrong: total,
-          unanswered: unansweredCount,
-          passScore: Math.min(32, total),
-          passed: false,
-          failReason: '',
-          criticalResults: [],
-          criticalWrong: [],
-          elapsedSec,
-          userAnswers: []
-        };
+    const licCode = session.licenseCode || APP_STATE.activeLicenseClass || 'C1';
+    const result = QP.gradeDrivingExam
+      ? QP.gradeDrivingExam(session.questions, session.examAnswers, elapsedSec, licCode)
+      : (QP.gradeC1Exam
+          ? QP.gradeC1Exam(session.questions, session.examAnswers, elapsedSec)
+          : {
+              licenseCode: licCode,
+              licenseLabel: `Hạng ${licCode}`,
+              total,
+              correct: 0,
+              wrong: total,
+              unanswered: unansweredCount,
+              passScore: Math.min(32, total),
+              passed: false,
+              failReason: '',
+              criticalResults: [],
+              criticalWrong: [],
+              elapsedSec,
+              userAnswers: []
+            });
 
     session.score = result.correct;
     session.userAnswers = result.userAnswers;
@@ -2895,8 +3063,9 @@
       DOM.summaryPercent.textContent = isC1 ? `${correct}/${total}` : `${percentage}%`;
     }
     if (DOM.summaryDialSubtext) {
+      const licLbl = (isC1 && session.c1Result.licenseLabel) ? session.c1Result.licenseLabel.toUpperCase() : 'C1';
       DOM.summaryDialSubtext.textContent = isC1
-        ? (session.c1Result.passed ? 'ĐẠT C1' : 'KHÔNG ĐẠT')
+        ? (session.c1Result.passed ? `ĐẠT ${licLbl}` : 'KHÔNG ĐẠT')
         : 'Chính xác';
     }
     if (DOM.summaryDial) DOM.summaryDial.style.setProperty('--percentage', percentage);
@@ -2907,20 +3076,22 @@
 
     if (isC1) {
       const res = session.c1Result;
-      if (DOM.summaryTitle) DOM.summaryTitle.textContent = 'Kết Quả Thi Sát Hạch Hạng C1';
-      if (DOM.summarySub) DOM.summarySub.textContent = `Chuẩn sát hạch: tối thiểu ${res.passScore}/${res.total} câu đúng và không sai câu điểm liệt.`;
+      const licLbl = res.licenseLabel || 'Hạng C1';
+      const licUpper = licLbl.toUpperCase();
+      if (DOM.summaryTitle) DOM.summaryTitle.textContent = `Kết Quả Thi Sát Hạch ${licLbl}`;
+      if (DOM.summarySub) DOM.summarySub.textContent = `Chuẩn sát hạch Thông tư 12/2025/TT-BCA: tối thiểu ${res.passScore}/${res.total} câu đúng và không sai câu điểm liệt.`;
 
       if (DOM.c1VerdictBanner) {
         DOM.c1VerdictBanner.style.display = 'block';
         DOM.c1VerdictBanner.className = `c1-verdict-banner ${res.passed ? 'pass' : 'fail'}`;
         if (res.passed) {
           DOM.c1VerdictBanner.innerHTML = `
-            <div class="c1-verdict-title">🏆 CHÚC MỪNG! BẠN ĐÃ ĐẠT BÀI THI HẠNG C1</div>
+            <div class="c1-verdict-title">🏆 CHÚC MỪNG! BẠN ĐÃ ĐẠT BÀI THI ${escapeHTML(licUpper)}</div>
             <div class="c1-verdict-desc">Trả lời đúng ${res.correct}/${res.total} câu (yêu cầu ≥ ${res.passScore}/${res.total}) và KHÔNG sai câu điểm liệt!</div>
           `;
         } else {
           DOM.c1VerdictBanner.innerHTML = `
-            <div class="c1-verdict-title">❌ KHÔNG ĐẠT BÀI THI HẠNG C1</div>
+            <div class="c1-verdict-title">❌ KHÔNG ĐẠT BÀI THI ${escapeHTML(licUpper)}</div>
             <div class="c1-verdict-desc">${escapeHTML(res.failReason)}</div>
           `;
         }
@@ -2950,7 +3121,13 @@
         `;
       }
 
-      if (DOM.btnSummaryNewC1) DOM.btnSummaryNewC1.style.display = 'inline-flex';
+      if (DOM.btnSummaryNewC1) {
+        DOM.btnSummaryNewC1.style.display = 'inline-flex';
+        const lp = getActiveLicenseProfile();
+        if (DOM.summaryNewExamText) {
+          DOM.summaryNewExamText.textContent = `Làm đề ${lp.shortLabel || lp.label} ngẫu nhiên mới (${lp.totalQuestions} câu)`;
+        }
+      }
       if (DOM.btnSummaryRestart) DOM.btnSummaryRestart.style.display = 'none';
     } else if (session.mode === 'CRITICAL_ALL') {
       const allPassed = wrong === 0 && total > 0;
@@ -3026,9 +3203,12 @@
     session.questions = session.questions.map(prepareQuestionOptions);
 
     if (session.mode === 'EXAM_C1') {
-      const c1Duration = (QP.C1_EXAM_CONFIG && QP.C1_EXAM_CONFIG.DURATION_SECONDS) || (22 * 60);
-      session.remainingSec = c1Duration;
-      session.totalDurationSec = c1Duration;
+      const lp = (window.QuizParser && window.QuizParser.getLicenseProfile)
+        ? window.QuizParser.getLicenseProfile(session.licenseCode || APP_STATE.activeLicenseClass || 'C1')
+        : getActiveLicenseProfile();
+      const examDuration = lp.durationSeconds || (22 * 60);
+      session.remainingSec = examDuration;
+      session.totalDurationSec = examDuration;
     }
 
     showView(DOM.viewQuiz);
@@ -3358,7 +3538,7 @@
         try {
           const questions = JSON.parse(e.target.result);
           if (Array.isArray(questions) && questions.length > 0) {
-            await saveQuestionBank(questions, file.name);
+            await saveQuestionBank(questions, file.name, { promptLicenseSelection: true });
             showToast(`Đã nạp thành công ${questions.length} câu hỏi!`, 'check-circle-2');
             showView(DOM.viewUpload);
           } else {
@@ -3435,6 +3615,17 @@
     }
 
     if (DOM.btnLoadSample) DOM.btnLoadSample.addEventListener('click', loadSampleFile);
+
+    // License Class Picker Modal Controls
+    if (DOM.btnChangeLicenseClass) DOM.btnChangeLicenseClass.addEventListener('click', openLicensePickerModal);
+    if (DOM.btnCloseLicenseModal) DOM.btnCloseLicenseModal.addEventListener('click', closeLicensePickerModal);
+    if (DOM.btnCancelLicenseModal) DOM.btnCancelLicenseModal.addEventListener('click', closeLicensePickerModal);
+    if (DOM.btnConfirmLicenseClass) DOM.btnConfirmLicenseClass.addEventListener('click', () => confirmLicenseClassSelection());
+    if (DOM.licensePickerModal) {
+      DOM.licensePickerModal.addEventListener('click', (e) => {
+        if (e.target === DOM.licensePickerModal) closeLicensePickerModal();
+      });
+    }
 
     // Bank Action Buttons
     if (DOM.btnStartExamC1) DOM.btnStartExamC1.addEventListener('click', () => startQuizSession('EXAM_C1'));
@@ -3514,8 +3705,12 @@
       }
     });
 
-    // Keyboard Navigation (Landing Card, Flashcards, C1 Exam & Lightbox)
+    // Keyboard Navigation (Landing Card, Flashcards, C1 Exam, Modal & Lightbox)
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && DOM.licensePickerModal && DOM.licensePickerModal.style.display === 'flex') {
+        closeLicensePickerModal();
+        return;
+      }
       if (e.key === 'Escape' && DOM.imageLightbox && DOM.imageLightbox.style.display === 'flex') {
         closeImageLightbox();
         return;
@@ -3951,6 +4146,8 @@
       startAll: () => startQuizSession('NORMAL'),
       startUnlearned: () => startQuizSession('UNLEARNED_ONLY'),
       startExamC1: () => startQuizSession('EXAM_C1'),
+      openLicensePicker: openLicensePickerModal,
+      setLicenseClass: confirmLicenseClassSelection,
       startStudyOrdered: () => startQuizSession('STUDY_ORDERED'),
       jumpToStudyQuestion: jumpToStudyQuestionByNumber,
       jumpToFlashcard: jumpToFlashcardByNumber,
