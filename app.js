@@ -36,6 +36,7 @@
     wrongQuestions: [],      // References active deck wrong questions
     masteredQuestionIds: [], // References active deck mastered question IDs
     flashcardIndex: 0,       // References active deck flashcard index
+    studyOrderedIndex: 0,    // References last viewed index in 1..600 ordered study mode
     activeFlashcardBank: [],
 
     // Detail view pagination state
@@ -50,6 +51,8 @@
       currentIndex: 0,
       userAnswers: [],
       examAnswers: {},       // index -> selectedOptionIndex (used in EXAM_C1 mode)
+      studyResponses: {},    // index -> { selectedIndex, isCorrect, correctIndex } (used in STUDY_ORDERED mode)
+      studyRangeStart: 0,    // range chunk start (0, 100, 200, ...) for 1..600 palette
       score: 0,
       isAnswered: false,
       timerInterval: null,
@@ -104,6 +107,8 @@
 
       // Bank Action Buttons
       btnStartExamC1: document.getElementById('btn-start-exam-c1'),
+      btnStartStudyOrdered: document.getElementById('btn-start-study-ordered'),
+      orderedBankBtnCount: document.getElementById('ordered-bank-btn-count'),
       btnStartExam60: document.getElementById('btn-start-exam60'),
       btnOpenCategories: document.getElementById('btn-open-categories'),
       categoriesCountBtn: document.getElementById('categories-count-btn'),
@@ -144,6 +149,8 @@
       btnFcFlip: document.getElementById('btn-fc-flip'),
       btnFcNext: document.getElementById('btn-fc-next'),
       btnFcReset: document.getElementById('btn-fc-reset'),
+      fcJumpInput: document.getElementById('fc-jump-input'),
+      btnFcJump: document.getElementById('btn-fc-jump'),
 
       // Detail View DOM
       btnDetailBack: document.getElementById('btn-detail-back'),
@@ -180,6 +187,13 @@
       c1TotalCount: document.getElementById('c1-total-count'),
       c1PaletteGrid: document.getElementById('c1-palette-grid'),
       btnSubmitC1: document.getElementById('btn-submit-c1'),
+      studyOrderedSidebar: document.getElementById('study-ordered-sidebar'),
+      studyMasteredCount: document.getElementById('study-mastered-count'),
+      studyTotalCount: document.getElementById('study-total-count'),
+      studyJumpInput: document.getElementById('study-jump-input'),
+      btnStudyJump: document.getElementById('btn-study-jump'),
+      studyRangeTabs: document.getElementById('study-range-tabs'),
+      studyPaletteGrid: document.getElementById('study-palette-grid'),
       btnFlagQ: document.getElementById('btn-flag-q'),
       flagIcon: document.getElementById('flag-icon'),
 
@@ -401,23 +415,77 @@
     `;
   }
 
-  function renderExplanationInto(containerEl, questionObj) {
+  function renderExplanationInto(containerEl, questionObj, opts = {}) {
     if (!containerEl) return;
-    const tip = getQuestionTip(questionObj);
-    if (!tip) {
+    if (!questionObj) {
       containerEl.style.display = 'none';
       containerEl.innerHTML = '';
       return;
     }
-    containerEl.innerHTML = `
-      <div class="explanation-header">
-        <i data-lucide="lightbulb"></i>
-        <span>${escapeHTML(tip.tag)}</span>
-      </div>
-      <div class="explanation-formula">${escapeHTML(tip.formula)}</div>
-      ${tip.rule ? `<div class="explanation-rule">${escapeHTML(tip.rule)}</div>` : ''}
-    `;
-    containerEl.style.display = 'block';
+
+    const isCorrect = opts.isCorrect !== false;
+    const tip = getQuestionTip(questionObj);
+
+    if (tip) {
+      const critExtra = questionObj.isCritical
+        ? '<div class="explanation-rule" style="color: var(--danger); margin-top: 6px; font-weight: 600;">Lưu ý: Đây là câu điểm liệt — sai câu này khi thi sát hạch sẽ bị trượt trực tiếp.</div>'
+        : '';
+      containerEl.className = 'explanation-box';
+      containerEl.innerHTML = `
+        <div class="explanation-header">
+          <i data-lucide="lightbulb"></i>
+          <span>${escapeHTML(tip.tag)}</span>
+        </div>
+        <div class="explanation-formula">${escapeHTML(tip.formula)}</div>
+        ${tip.rule ? `<div class="explanation-rule">${escapeHTML(tip.rule)}</div>` : ''}
+        ${critExtra}
+      `;
+      containerEl.style.display = 'block';
+      return;
+    }
+
+    // Fallback takeaway box whenever user answers WRONG in practice/study modes (so explanation NEVER stays blank)
+    if (!isCorrect && Array.isArray(questionObj.options) && questionObj.options.length > 0) {
+      let corrIdx = typeof opts.targetCorrectIdx === 'number' && opts.targetCorrectIdx >= 0
+        ? opts.targetCorrectIdx
+        : questionObj.options.findIndex(o => o && o.isCorrect === true);
+      if (corrIdx < 0 || corrIdx >= questionObj.options.length) corrIdx = 0;
+      const correctOpt = questionObj.options[corrIdx];
+      const corrLabel = getOptionLabel(questionObj, correctOpt, corrIdx);
+      const corrText = cleanText(correctOpt ? correctOpt.text : '');
+
+      const allAbovePattern = /(ba nhận định|cả hai ý|cả 2 ý|cả ba ý|cả 3 ý|tất cả|ba phương án|ý 1 và ý|ý 2 và ý)/i;
+      let extraListHTML = '';
+      if (allAbovePattern.test(corrText) && questionObj.options.length > 1) {
+        const items = questionObj.options
+          .map((o, i) => (i !== corrIdx ? `<li class="fc-all-above-item"><strong>${escapeHTML(getOptionLabel(questionObj, o, i))}.</strong> ${escapeHTML(cleanText(o.text))}</li>` : ''))
+          .filter(Boolean)
+          .join('');
+        if (items) {
+          extraListHTML = `<ul class="fc-all-above-list" style="margin-top: 8px;">${items}</ul>`;
+        }
+      }
+
+      const noteText = questionObj.isCritical
+        ? 'Đây là câu điểm liệt: sai câu này khi thi sát hạch C1 sẽ bị trượt trực tiếp. Câu đã được lưu vào mục "Cần ôn lại".'
+        : `${questionObj.category ? `${questionObj.category} · ` : ''}Ghi nhớ đáp án đúng trên; câu đã được lưu vào mục "Cần ôn lại".`;
+
+      containerEl.className = `explanation-box ${questionObj.isCritical ? 'is-critical-note' : 'is-fallback'}`;
+      containerEl.innerHTML = `
+        <div class="explanation-header">
+          <i data-lucide="${questionObj.isCritical ? 'shield-alert' : 'book-open'}"></i>
+          <span>${questionObj.isCritical ? 'Ghi nhớ câu điểm liệt' : 'Giải thích & Ghi nhớ đáp án đúng'}</span>
+        </div>
+        <div class="explanation-formula">Đáp án đúng: ${escapeHTML(corrLabel)}. ${escapeHTML(corrText)}</div>
+        ${extraListHTML}
+        <div class="explanation-rule" style="margin-top: 6px;">${escapeHTML(noteText)}</div>
+      `;
+      containerEl.style.display = 'block';
+      return;
+    }
+
+    containerEl.style.display = 'none';
+    containerEl.innerHTML = '';
   }
 
   function renderAnswerBreakdown(targetEl, questionObj, fallbackText = 'N/A') {
@@ -812,6 +880,7 @@
     APP_STATE.wrongQuestions = activeDeck.wrongQuestions || [];
     APP_STATE.masteredQuestionIds = activeDeck.masteredQuestionIds || [];
     APP_STATE.flashcardIndex = activeDeck.flashcardIndex || 0;
+    APP_STATE.studyOrderedIndex = activeDeck.studyOrderedIndex || 0;
     APP_STATE.activeFlashcardBank = APP_STATE.questionBank;
 
     try {
@@ -833,6 +902,7 @@
       if (APP_STATE.activeFlashcardBank === APP_STATE.questionBank) {
         activeDeck.flashcardIndex = APP_STATE.flashcardIndex;
       }
+      activeDeck.studyOrderedIndex = APP_STATE.studyOrderedIndex || 0;
       activeDeck.updatedAt = Date.now();
       dbPutDeck(activeDeck);
     }
@@ -1088,6 +1158,7 @@
           DOM.bankCountBadge.textContent = `${bankSize} câu${imgCount > 0 ? ` • ${imgCount} hình` : ''}${criticalSize > 0 ? ` • ${criticalSize} điểm liệt` : ''}`;
         }
         if (DOM.totalBankBtnCount) DOM.totalBankBtnCount.textContent = bankSize;
+        if (DOM.orderedBankBtnCount) DOM.orderedBankBtnCount.textContent = bankSize;
         const fcBtnCount = document.getElementById('fc-bank-btn-count');
         if (fcBtnCount) fcBtnCount.textContent = bankSize;
 
@@ -2235,17 +2306,125 @@
     }
   }
 
+  const STUDY_RANGE_SIZE = 100;
+
+  function renderStudyOrderedPalette() {
+    const session = APP_STATE.currentSession;
+    if (!DOM.studyPaletteGrid || session.mode !== 'STUDY_ORDERED') return;
+
+    const total = session.questions.length;
+    if (DOM.studyTotalCount) DOM.studyTotalCount.textContent = total;
+    if (DOM.studyMasteredCount) {
+      const masteredInSession = session.questions.filter(q => APP_STATE.masteredQuestionIds.includes(q.id)).length;
+      DOM.studyMasteredCount.textContent = masteredInSession;
+    }
+    if (DOM.studyJumpInput) {
+      DOM.studyJumpInput.max = String(total);
+      DOM.studyJumpInput.placeholder = `Nhập số câu (1–${total})...`;
+    }
+
+    // Ensure range chunk covers currentIndex unless user manually browsed another tab
+    const curRangeStart = Math.floor(session.currentIndex / STUDY_RANGE_SIZE) * STUDY_RANGE_SIZE;
+    if (typeof session.studyRangeStart !== 'number' || session.studyRangeStart < 0 || session.studyRangeStart >= total) {
+      session.studyRangeStart = curRangeStart;
+    }
+
+    // Render range tabs (1-100, 101-200, ...)
+    if (DOM.studyRangeTabs) {
+      DOM.studyRangeTabs.innerHTML = '';
+      if (total > STUDY_RANGE_SIZE) {
+        DOM.studyRangeTabs.style.display = 'flex';
+        for (let start = 0; start < total; start += STUDY_RANGE_SIZE) {
+          const end = Math.min(total, start + STUDY_RANGE_SIZE);
+          const firstNum = (session.questions[start] && session.questions[start].originalNum) || (start + 1);
+          const lastNum = (session.questions[end - 1] && session.questions[end - 1].originalNum) || end;
+          const tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = `study-range-tab${session.studyRangeStart === start ? ' active' : ''}`;
+          tab.textContent = `${firstNum}–${lastNum}`;
+          tab.addEventListener('click', () => {
+            session.studyRangeStart = start;
+            renderStudyOrderedPalette();
+          });
+          DOM.studyRangeTabs.appendChild(tab);
+        }
+      } else {
+        DOM.studyRangeTabs.style.display = 'none';
+      }
+    }
+
+    // Render numbered grid for active range
+    DOM.studyPaletteGrid.innerHTML = '';
+    const rangeEnd = Math.min(total, session.studyRangeStart + STUDY_RANGE_SIZE);
+    for (let i = session.studyRangeStart; i < rangeEnd; i++) {
+      const q = session.questions[i];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const resp = session.studyResponses[i];
+      const isMastered = APP_STATE.masteredQuestionIds.includes(q.id);
+      const isCurrent = i === session.currentIndex;
+
+      let cls = 'c1-palette-btn';
+      if (resp && !resp.isCorrect) cls += ' wrong-ans';
+      else if (isMastered || (resp && resp.isCorrect)) cls += ' answered';
+      if (isCurrent) cls += ' current';
+      if (q.isCritical) cls += ' is-crit';
+
+      btn.className = cls;
+      const displayNum = q.originalNum || (i + 1);
+      btn.textContent = String(displayNum);
+      btn.title = `Câu ${displayNum}${q.isCritical ? ' (Điểm liệt)' : ''}`;
+      btn.addEventListener('click', () => {
+        jumpToStudyQuestionIndex(i);
+      });
+      DOM.studyPaletteGrid.appendChild(btn);
+    }
+  }
+
+  function jumpToStudyQuestionIndex(targetIdx) {
+    const session = APP_STATE.currentSession;
+    if (session.mode !== 'STUDY_ORDERED' || !session.questions.length) return;
+    const clamped = Math.max(0, Math.min(session.questions.length - 1, targetIdx));
+    session.currentIndex = clamped;
+    session.studyRangeStart = Math.floor(clamped / STUDY_RANGE_SIZE) * STUDY_RANGE_SIZE;
+    APP_STATE.studyOrderedIndex = clamped;
+    saveCurrentDeckState();
+    renderCurrentQuestion();
+  }
+
+  function jumpToStudyQuestionByNumber(rawValue) {
+    const session = APP_STATE.currentSession;
+    if (session.mode !== 'STUDY_ORDERED' || !session.questions.length) return;
+    const num = parseInt(String(rawValue || '').trim(), 10);
+    if (isNaN(num) || num < 1) {
+      showToast(`Vui lòng nhập số câu hợp lệ (1 – ${session.questions.length})!`, 'alert-circle');
+      return;
+    }
+    let targetIdx = session.questions.findIndex(q => q.originalNum === num);
+    if (targetIdx === -1 && num <= session.questions.length) {
+      targetIdx = num - 1;
+    }
+    if (targetIdx === -1) {
+      showToast(`Không tìm thấy Câu ${num} trong bộ đề hiện tại!`, 'alert-circle');
+      return;
+    }
+    jumpToStudyQuestionIndex(targetIdx);
+    if (DOM.studyJumpInput) DOM.studyJumpInput.value = '';
+  }
+
   function configureQuizLayoutForMode(mode) {
     const isC1 = mode === 'EXAM_C1';
+    const isOrdered = mode === 'STUDY_ORDERED';
 
     if (DOM.mainEl) {
-      if (isC1) DOM.mainEl.classList.add('wide-mode');
+      if (isC1 || isOrdered) DOM.mainEl.classList.add('wide-mode');
       else DOM.mainEl.classList.remove('wide-mode');
     }
     if (DOM.examTimerBadge) DOM.examTimerBadge.style.display = isC1 ? 'inline-flex' : 'none';
-    if (DOM.quizSidePanel) DOM.quizSidePanel.style.display = isC1 ? 'none' : 'flex';
+    if (DOM.quizSidePanel) DOM.quizSidePanel.style.display = (isC1 || isOrdered) ? 'none' : 'flex';
     if (DOM.c1ExamSidebar) DOM.c1ExamSidebar.style.display = isC1 ? 'flex' : 'none';
-    if (DOM.c1InlineNav) DOM.c1InlineNav.style.display = isC1 ? 'flex' : 'none';
+    if (DOM.studyOrderedSidebar) DOM.studyOrderedSidebar.style.display = isOrdered ? 'flex' : 'none';
+    if (DOM.c1InlineNav) DOM.c1InlineNav.style.display = (isC1 || isOrdered) ? 'flex' : 'none';
   }
 
   function startQuizSession(mode = 'UNLEARNED_ONLY', targetCategory = '') {
@@ -2267,6 +2446,13 @@
         showToast('Không đủ câu hỏi để tạo đề thi C1!', 'alert-circle');
         return;
       }
+    } else if (mode === 'STUDY_ORDERED') {
+      if (APP_STATE.questionBank.length === 0) {
+        showToast('Vui lòng nạp bộ câu hỏi trước!', 'alert-circle');
+        return;
+      }
+      sourcePool = [...APP_STATE.questionBank].sort((a, b) => (a.originalNum || 0) - (b.originalNum || 0));
+      sessionQuestions = sourcePool;
     } else if (mode === 'CRITICAL_ALL') {
       if (APP_STATE.questionBank.length === 0) {
         showToast('Vui lòng nạp bộ câu hỏi trước!', 'alert-circle');
@@ -2328,13 +2514,20 @@
 
     const processedQuestions = sessionQuestions.map(prepareQuestionOptions);
     const c1Duration = (QP.C1_EXAM_CONFIG && QP.C1_EXAM_CONFIG.DURATION_SECONDS) || (22 * 60);
+    let initialIndex = 0;
+    if (mode === 'STUDY_ORDERED') {
+      const savedIdx = typeof APP_STATE.studyOrderedIndex === 'number' ? APP_STATE.studyOrderedIndex : 0;
+      initialIndex = Math.max(0, Math.min(processedQuestions.length - 1, savedIdx));
+    }
 
     APP_STATE.currentSession = {
       mode,
       questions: processedQuestions,
-      currentIndex: 0,
+      currentIndex: initialIndex,
       userAnswers: [],
       examAnswers: {},
+      studyResponses: {},
+      studyRangeStart: Math.floor(initialIndex / STUDY_RANGE_SIZE) * STUDY_RANGE_SIZE,
       score: 0,
       isAnswered: false,
       timerInterval: null,
@@ -2347,6 +2540,8 @@
       if (mode === 'EXAM_C1') {
         const critCnt = processedQuestions.filter(q => q.isCritical).length;
         DOM.quizModeLabel.textContent = `🚗 Sát Hạch Hạng C1 (${processedQuestions.length} câu${critCnt > 0 ? ' • Có điểm liệt' : ''})`;
+      } else if (mode === 'STUDY_ORDERED') {
+        DOM.quizModeLabel.textContent = `Học toàn bộ theo thứ tự (1–${processedQuestions.length})`;
       } else if (mode === 'CRITICAL_ALL') {
         DOM.quizModeLabel.textContent = `⚠️ Tất cả câu điểm liệt (${sessionQuestions.length} câu)`;
       } else if (mode === 'EXAM_60') {
@@ -2369,6 +2564,8 @@
     if (mode === 'EXAM_C1') {
       startC1ExamTimer();
       showToast('Bắt đầu làm đề thi hạng C1: 35 câu • 22 phút • Đạt ≥ 32/35 và không sai câu điểm liệt!', 'car');
+    } else if (mode === 'STUDY_ORDERED') {
+      showToast(`Đang học toàn bộ ${processedQuestions.length} câu — nhập số câu hoặc bấm bảng bên cạnh để chọn bất kỳ câu nào!`, 'compass');
     } else if (mode === 'CRITICAL_ALL') {
       showToast(`Bắt đầu ôn toàn bộ ${processedQuestions.length} câu điểm liệt!`, 'shield-alert');
     }
@@ -2377,6 +2574,7 @@
   function renderCurrentQuestion() {
     const session = APP_STATE.currentSession;
     const isC1 = session.mode === 'EXAM_C1';
+    const isOrdered = session.mode === 'STUDY_ORDERED';
     session.isAnswered = false;
 
     const currentQ = session.questions[session.currentIndex];
@@ -2389,12 +2587,14 @@
 
     if (DOM.quizProgressFill) DOM.quizProgressFill.style.width = `${percent}%`;
     if (DOM.quizProgressText) {
-      DOM.quizProgressText.textContent = isC1
-        ? `Câu ${session.currentIndex + 1} / ${totalQ}`
+      DOM.quizProgressText.textContent = (isC1 || isOrdered)
+        ? `Câu ${currentQ.originalNum || (session.currentIndex + 1)} / ${totalQ}`
         : `${session.currentIndex + 1} / ${totalQ}`;
     }
     if (DOM.currentQIndex) {
-      DOM.currentQIndex.textContent = `${session.currentIndex + 1}`;
+      DOM.currentQIndex.textContent = isOrdered
+        ? `${currentQ.originalNum || (session.currentIndex + 1)}`
+        : `${session.currentIndex + 1}`;
     }
 
     // Show critical badge during study/practice modes; hide during live C1 exam so learner isn't spoiled!
@@ -2411,6 +2611,7 @@
     renderImagesInto(DOM.qImagesContainer, currentQ.images || []);
 
     const savedSelection = isC1 ? session.examAnswers[session.currentIndex] : undefined;
+    const savedOrderedResp = isOrdered ? session.studyResponses[session.currentIndex] : null;
 
     if (DOM.optionsContainer) {
       DOM.optionsContainer.innerHTML = '';
@@ -2446,10 +2647,48 @@
 
     if (DOM.btnNextQ) DOM.btnNextQ.disabled = true;
 
-    if (isC1) {
+    // Restore answered feedback + explanation if user revisits an already-answered question in STUDY_ORDERED
+    if (isOrdered && savedOrderedResp) {
+      session.isAnswered = true;
+      const optionEls = DOM.optionsContainer ? DOM.optionsContainer.querySelectorAll('.option-item') : [];
+      optionEls.forEach(el => {
+        el.classList.add('disabled');
+        el.style.pointerEvents = 'none';
+      });
+      if (savedOrderedResp.isCorrect) {
+        if (optionEls[savedOrderedResp.selectedIndex]) optionEls[savedOrderedResp.selectedIndex].classList.add('correct');
+        if (DOM.feedbackMsg) {
+          DOM.feedbackMsg.className = 'feedback-msg show correct-msg';
+          DOM.feedbackMsg.innerHTML = `<i data-lucide="check-circle"></i> <span>Chính xác! (Đã thuộc câu này)</span> <button type="button" class="btn btn-outline btn-sm feedback-retry-btn" id="btn-retry-current-q">Làm lại</button>`;
+        }
+      } else {
+        if (optionEls[savedOrderedResp.selectedIndex]) optionEls[savedOrderedResp.selectedIndex].classList.add('incorrect');
+        if (optionEls[savedOrderedResp.correctIndex]) optionEls[savedOrderedResp.correctIndex].classList.add('correct');
+        if (DOM.feedbackMsg) {
+          DOM.feedbackMsg.className = 'feedback-msg show incorrect-msg';
+          const critWarn = currentQ.isCritical ? ' (⚠️ Lưu ý: Đây là CÂU ĐIỂM LIỆT!)' : '';
+          DOM.feedbackMsg.innerHTML = `<i data-lucide="x-circle"></i> <span>Chưa đúng! Đáp án đúng đã được hiển thị.${critWarn}</span> <button type="button" class="btn btn-outline btn-sm feedback-retry-btn" id="btn-retry-current-q">Làm lại</button>`;
+        }
+      }
+      renderExplanationInto(DOM.explanationBox, currentQ, {
+        isCorrect: savedOrderedResp.isCorrect,
+        targetCorrectIdx: savedOrderedResp.correctIndex
+      });
+      const retryBtn = document.getElementById('btn-retry-current-q');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          delete session.studyResponses[session.currentIndex];
+          renderCurrentQuestion();
+        });
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    if (isC1 || isOrdered) {
       if (DOM.btnC1Prev) DOM.btnC1Prev.disabled = session.currentIndex === 0;
       if (DOM.btnC1Next) DOM.btnC1Next.disabled = session.currentIndex === totalQ - 1;
-      renderC1Palette();
+      if (isC1) renderC1Palette();
+      if (isOrdered) renderStudyOrderedPalette();
     }
   }
 
@@ -2491,12 +2730,16 @@
 
     const isCorrect = selectedIndex === targetCorrectIdx;
 
+    const retryBtnHTML = session.mode === 'STUDY_ORDERED'
+      ? ' <button type="button" class="btn btn-outline btn-sm feedback-retry-btn" id="btn-retry-current-q">Làm lại</button>'
+      : '';
+
     if (isCorrect) {
       session.score++;
       if (optionEls[selectedIndex]) optionEls[selectedIndex].classList.add('correct');
       if (DOM.feedbackMsg) {
         DOM.feedbackMsg.className = 'feedback-msg show correct-msg';
-        DOM.feedbackMsg.innerHTML = `<i data-lucide="check-circle"></i> <span>Chính xác! 🎉 (Đã thuộc câu này)</span>`;
+        DOM.feedbackMsg.innerHTML = `<i data-lucide="check-circle"></i> <span>Chính xác! 🎉 (Đã thuộc câu này)</span>${retryBtnHTML}`;
       }
 
       addMasteredQuestion(currentQ.id);
@@ -2510,15 +2753,31 @@
       if (DOM.feedbackMsg) {
         DOM.feedbackMsg.className = 'feedback-msg show incorrect-msg';
         const critWarn = currentQ.isCritical ? ' (⚠️ Lưu ý: Đây là CÂU ĐIỂM LIỆT!)' : '';
-        DOM.feedbackMsg.innerHTML = `<i data-lucide="x-circle"></i> <span>Chưa đúng! Đáp án đúng đã được hiển thị.${critWarn}</span>`;
+        DOM.feedbackMsg.innerHTML = `<i data-lucide="x-circle"></i> <span>Chưa đúng! Đáp án đúng đã được hiển thị.${critWarn}</span>${retryBtnHTML}`;
       }
 
       removeMasteredQuestion(currentQ.id);
       addWrongQuestion(currentQ);
     }
 
-    // Show speed tip / explanation immediately on both correct and incorrect answers!
-    renderExplanationInto(DOM.explanationBox, currentQ);
+    if (session.mode === 'STUDY_ORDERED') {
+      session.studyResponses[session.currentIndex] = {
+        selectedIndex,
+        isCorrect,
+        correctIndex: targetCorrectIdx
+      };
+      const retryBtn = document.getElementById('btn-retry-current-q');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', () => {
+          delete session.studyResponses[session.currentIndex];
+          renderCurrentQuestion();
+        });
+      }
+      renderStudyOrderedPalette();
+    }
+
+    // Always show explanation / takeaway box immediately when wrong, and show tips when right!
+    renderExplanationInto(DOM.explanationBox, currentQ, { isCorrect, targetCorrectIdx });
 
     if (window.lucide) lucide.createIcons();
 
@@ -2590,6 +2849,12 @@
 
   function nextQuestion() {
     const session = APP_STATE.currentSession;
+    if (session.mode === 'STUDY_ORDERED') {
+      if (session.currentIndex < session.questions.length - 1) {
+        jumpToStudyQuestionIndex(session.currentIndex + 1);
+      }
+      return;
+    }
     if (session.currentIndex < session.questions.length - 1) {
       session.currentIndex++;
       renderCurrentQuestion();
@@ -2600,6 +2865,12 @@
 
   function prevC1Question() {
     const session = APP_STATE.currentSession;
+    if (session.mode === 'STUDY_ORDERED') {
+      if (session.currentIndex > 0) {
+        jumpToStudyQuestionIndex(session.currentIndex - 1);
+      }
+      return;
+    }
     if (session.mode === 'EXAM_C1' && session.currentIndex > 0) {
       session.currentIndex--;
       renderCurrentQuestion();
@@ -3035,6 +3306,26 @@
     showToast('Đã quay về Thẻ số 1!', 'rotate-ccw');
   }
 
+  function jumpToFlashcardByNumber(rawValue) {
+    const bank = APP_STATE.activeFlashcardBank || APP_STATE.questionBank;
+    if (!bank.length) return;
+    const num = parseInt(String(rawValue || '').trim(), 10);
+    if (isNaN(num) || num < 1) {
+      showToast(`Vui lòng nhập số thẻ hợp lệ (1 – ${bank.length})!`, 'alert-circle');
+      return;
+    }
+    let idx = bank.findIndex(q => q.originalNum === num);
+    if (idx === -1 && num <= bank.length) idx = num - 1;
+    if (idx === -1) {
+      showToast(`Không tìm thấy Câu ${num} trong bộ thẻ hiện tại!`, 'alert-circle');
+      return;
+    }
+    APP_STATE.flashcardIndex = idx;
+    saveCurrentDeckState();
+    renderFlashcard();
+    if (DOM.fcJumpInput) DOM.fcJumpInput.value = '';
+  }
+
   // =========================================================================
   // FILE UPLOAD HANDLER
   // =========================================================================
@@ -3147,6 +3438,7 @@
 
     // Bank Action Buttons
     if (DOM.btnStartExamC1) DOM.btnStartExamC1.addEventListener('click', () => startQuizSession('EXAM_C1'));
+    if (DOM.btnStartStudyOrdered) DOM.btnStartStudyOrdered.addEventListener('click', () => startQuizSession('STUDY_ORDERED'));
     if (DOM.btnStartCriticalQuiz) DOM.btnStartCriticalQuiz.addEventListener('click', () => startQuizSession('CRITICAL_ALL'));
     if (DOM.btnStartCriticalFc) DOM.btnStartCriticalFc.addEventListener('click', () => startFlashcardSession('__CRITICAL__'));
     if (DOM.btnViewCriticalList) DOM.btnViewCriticalList.addEventListener('click', () => openDetailAnswersView('critical'));
@@ -3185,6 +3477,28 @@
     if (DOM.btnFcNext) DOM.btnFcNext.addEventListener('click', nextFlashcard);
     if (DOM.btnFcFlip) DOM.btnFcFlip.addEventListener('click', flipFlashcard);
     if (DOM.btnFcReset) DOM.btnFcReset.addEventListener('click', resetFlashcardProgress);
+    if (DOM.btnFcJump) {
+      DOM.btnFcJump.addEventListener('click', () => jumpToFlashcardByNumber(DOM.fcJumpInput ? DOM.fcJumpInput.value : ''));
+    }
+    if (DOM.fcJumpInput) {
+      DOM.fcJumpInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          jumpToFlashcardByNumber(DOM.fcJumpInput.value);
+        }
+      });
+    }
+    if (DOM.btnStudyJump) {
+      DOM.btnStudyJump.addEventListener('click', () => jumpToStudyQuestionByNumber(DOM.studyJumpInput ? DOM.studyJumpInput.value : ''));
+    }
+    if (DOM.studyJumpInput) {
+      DOM.studyJumpInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          jumpToStudyQuestionByNumber(DOM.studyJumpInput.value);
+        }
+      });
+    }
 
     // Lightbox Close & Delegated Image Click Zoom
     if (DOM.lightboxClose) DOM.lightboxClose.addEventListener('click', closeImageLightbox);
@@ -3230,7 +3544,7 @@
         return;
       }
 
-      if (DOM.viewFlashcard && DOM.viewFlashcard.classList.contains('active')) {
+      if (!isTyping && DOM.viewFlashcard && DOM.viewFlashcard.classList.contains('active')) {
         if (e.key === 'ArrowLeft') prevFlashcard();
         else if (e.key === 'ArrowRight') nextFlashcard();
         else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
@@ -3240,7 +3554,7 @@
         return;
       }
 
-      if (DOM.viewQuiz && DOM.viewQuiz.classList.contains('active') && APP_STATE.currentSession.mode === 'EXAM_C1') {
+      if (!isTyping && DOM.viewQuiz && DOM.viewQuiz.classList.contains('active') && (APP_STATE.currentSession.mode === 'EXAM_C1' || APP_STATE.currentSession.mode === 'STUDY_ORDERED')) {
         const currentQ = APP_STATE.currentSession.questions[APP_STATE.currentSession.currentIndex];
         if (e.key === 'ArrowLeft') {
           prevC1Question();
@@ -3637,6 +3951,9 @@
       startAll: () => startQuizSession('NORMAL'),
       startUnlearned: () => startQuizSession('UNLEARNED_ONLY'),
       startExamC1: () => startQuizSession('EXAM_C1'),
+      startStudyOrdered: () => startQuizSession('STUDY_ORDERED'),
+      jumpToStudyQuestion: jumpToStudyQuestionByNumber,
+      jumpToFlashcard: jumpToFlashcardByNumber,
       startCriticalQuiz: () => startQuizSession('CRITICAL_ALL'),
       startCriticalFlashcard: () => startFlashcardSession('__CRITICAL__'),
       startFlashcard: startFlashcardSession,

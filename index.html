@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=6.5">
+  <link rel="stylesheet" href="styles.css?v=6.6">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -376,6 +376,10 @@
           </div>
 
           <div class="bank-actions bank-actions-secondary">
+            <button class="btn btn-secondary" id="btn-start-study-ordered">
+              <i data-lucide="list-ordered"></i>
+              <span>Học cả bộ 1–<strong id="ordered-bank-btn-count">0</strong> (chọn câu)</span>
+            </button>
             <button class="btn btn-secondary" id="btn-start-unlearned">
               <i data-lucide="zap"></i>
               <span>20 câu chưa thuộc (<strong id="unlearned-count-btn">0</strong>)</span>
@@ -539,6 +543,10 @@
         <button class="btn btn-primary" id="btn-fc-flip">
           <i data-lucide="rotate-cw"></i> Lật thẻ xem đáp án
         </button>
+        <div class="jump-inline-form">
+          <input type="number" id="fc-jump-input" class="jump-input" min="1" placeholder="Câu #..." aria-label="Nhập số thứ tự thẻ">
+          <button class="btn btn-secondary btn-sm" id="btn-fc-jump" type="button">Đi tới</button>
+        </div>
         <button class="btn btn-outline" id="btn-fc-reset" title="Bắt đầu lại từ thẻ số 1">
           <i data-lucide="rotate-ccw"></i> Về thẻ 1
         </button>
@@ -693,6 +701,38 @@
             <i data-lucide="send"></i> Nộp bài &amp; chấm điểm
           </button>
         </aside>
+
+        <!-- Full Bank 1..600 Ordered Study Navigator Sidebar -->
+        <aside class="c1-exam-sidebar study-ordered-sidebar" id="study-ordered-sidebar" style="display: none;">
+          <div class="c1-sidebar-header">
+            <div class="c1-sidebar-title">
+              <i data-lucide="compass"></i> Chọn câu để học
+            </div>
+            <div class="c1-answered-counter">
+              Đã thuộc: <strong id="study-mastered-count">0</strong> / <span id="study-total-count">600</span>
+            </div>
+          </div>
+
+          <div class="study-jump-row">
+            <input type="number" id="study-jump-input" class="jump-input" min="1" placeholder="Nhập số câu (1–600)..." aria-label="Nhập số câu muốn học">
+            <button class="btn btn-primary btn-sm" id="btn-study-jump" type="button">Đi tới</button>
+          </div>
+
+          <div class="study-range-tabs" id="study-range-tabs" role="tablist" aria-label="Chọn nhóm câu hỏi">
+            <!-- Range tabs (1-100, 101-200, ...) generated dynamically -->
+          </div>
+
+          <div class="study-palette-grid" id="study-palette-grid">
+            <!-- Numbered question buttons for active range generated dynamically -->
+          </div>
+
+          <div class="c1-palette-legend study-palette-legend">
+            <span><i class="legend-dot dot-answered"></i> Đã thuộc</span>
+            <span><i class="legend-dot dot-wrong"></i> Sai</span>
+            <span><i class="legend-dot dot-current"></i> Đang học</span>
+            <span><i class="legend-dot dot-crit"></i> Điểm liệt</span>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -818,8 +858,8 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Application Logic JS -->
-  <script src="parser.js?v=6.5"></script>
-  <script src="app.js?v=6.5"></script>
+  <script src="parser.js?v=6.6"></script>
+  <script src="app.js?v=6.6"></script>
 
 </body>
 </html>
