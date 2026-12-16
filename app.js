@@ -380,8 +380,9 @@
 
   function getQuestionTip(questionObj) {
     if (!questionObj) return null;
-    if (QP.getQuestionExplanation) return QP.getQuestionExplanation(questionObj);
-    if (QP.getSpeedTipExplanation) return QP.getSpeedTipExplanation(questionObj);
+    const parser = window.QuizParser || QP;
+    if (parser.getQuestionExplanation) return parser.getQuestionExplanation(questionObj);
+    if (parser.getSpeedTipExplanation) return parser.getSpeedTipExplanation(questionObj);
     return null;
   }
 
@@ -2912,6 +2913,7 @@
           <i data-lucide="check-circle-2"></i>
           <span>Đáp án đúng: <strong>${escapeHTML(correctOpt ? correctOpt.text : 'N/A')}</strong></span>
         </div>
+        ${buildExplanationHTML(q, true)}
       `;
 
       DOM.wrongListContainer.appendChild(card);

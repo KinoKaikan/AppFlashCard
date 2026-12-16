@@ -62,7 +62,11 @@
 
   function normalizeText(str) {
     if (!str) return '';
-    return String(str)
+    let s = String(str);
+    if (typeof s.normalize === 'function') {
+      s = s.normalize('NFC');
+    }
+    return s
       .replace(/\u00A0/g, ' ')   // NBSP -> space
       .replace(/\u037E/g, ';')   // Greek question mark -> semicolon (found in 600q PDF bold overlay)
       .replace(/\u00AD/g, '-')   // Soft hyphen -> hyphen
@@ -1381,10 +1385,16 @@
 
   function getTheoryComparisonExplanation(question) {
     if (!question || !question.questionText) return null;
-    // Skip questions with images (biển báo / sa hình)
-    if (Array.isArray(question.images) && question.images.length > 0) return null;
 
     const qText = normalizeText(question.questionText);
+    // Skip visual sign / traffic diagram questions (biển báo / sa hình)
+    const hasImages = Array.isArray(question.images) && question.images.length > 0;
+    if (hasImages && /(?:biển\s+nào|gặp\s+biển|các\s+biển|sa\s+hình|hướng\s+mũi\s+tên|thứ\s+tự\s+các\s+xe|xe\s+nào\s+(?:được\s+quyền\s+đi\s+trước|vi\s+phạm|phải\s+nhường|đỗ\s+vi\s+phạm)|hình\s+dưới\s+đây|trong\s+hình)/i.test(qText)) {
+      return null;
+    }
+    if (hasImages && typeof question.originalNum === 'number' && question.originalNum > 300) {
+      return null;
+    }
     const opts = Array.isArray(question.options) ? question.options : [];
     if (opts.length === 0) return null;
 
@@ -1850,11 +1860,43 @@
     }
 
     // --- 23. Khoảng cách an toàn tối thiểu giữa 2 xe (Câu 158–162) ---
-    if (/cự\s+ly\s+tối\s+thiểu\s+giữa\s+hai\s+xe.*tốc\s+độ/i.test(qText) || /tốc\s+độ\s+dưới\s+60\s*km\/h.*khoảng\s+cách\s+an\s+toàn/i.test(qText)) {
+    if (
+      /cự\s+l[yi]\s+tối\s+thiểu\s+giữa\s+hai\s+xe/i.test(qText) ||
+      /tốc\s+độ\s+dưới\s+60\s*km\/h.*khoảng\s+cách\s+an\s+toàn/i.test(qText) ||
+      (/khoảng\s+cách\s+an\s+toàn\s+với\s+xe\s+đang\s+chạy\s+liền\s+trước/i.test(qText) && /\b(?:60|80|100|120)\s*km\/h/i.test(qText))
+    ) {
+      if (/trên\s+100\s*km\/h\s+đến\s+120\s*km\/h/i.test(qText)) {
+        return {
+          tag: 'Mẹo khoảng cách an toàn · 100 – 120 km/h',
+          formula: 'Mẹo trừ 30: Lấy mốc tốc độ lớn 120 − 30 = 90 → gần nhất là 100 m → Chọn 100 m.',
+          rule: 'Phân biệt đủ 4 mốc (TT 38/2024): 60 km/h → 35 m | (60–80] → 55 m | (80–100] → 70 m | (100–120] → 100 m.'
+        };
+      }
+      if (/trên\s+80\s*km\/h\s+đến\s+100\s*km\/h/i.test(qText)) {
+        return {
+          tag: 'Mẹo khoảng cách an toàn · 80 – 100 km/h',
+          formula: 'Mẹo trừ 30: Lấy mốc tốc độ lớn 100 − 30 = 70 m → Chọn đúng 70 m.',
+          rule: 'Phân biệt đủ 4 mốc (TT 38/2024): 60 km/h → 35 m | (60–80] → 55 m | (80–100] → 70 m | (100–120] → 100 m.'
+        };
+      }
+      if (/trên\s+60\s*km\/h\s+đến\s+80\s*km\/h/i.test(qText)) {
+        return {
+          tag: 'Mẹo khoảng cách an toàn · 60 – 80 km/h',
+          formula: 'Mẹo trừ 30: Lấy mốc tốc độ lớn 80 − 30 = 50 → gần nhất là 55 m → Chọn 55 m.',
+          rule: 'Phân biệt đủ 4 mốc (TT 38/2024): 60 km/h → 35 m | (60–80] → 55 m | (80–100] → 70 m | (100–120] → 100 m.'
+        };
+      }
+      if (/với\s+tốc\s+độ\s+60\s*km\/h/i.test(qText)) {
+        return {
+          tag: 'Mẹo khoảng cách an toàn · 60 km/h',
+          formula: 'Mẹo trừ 30: Lấy 60 − 30 = 30 → gần nhất là 35 m → Chọn 35 m (đừng nhầm với "dưới 60 km/h" thì chủ động giữ khoảng cách phù hợp).',
+          rule: 'Phân biệt đủ 4 mốc (TT 38/2024): 60 km/h → 35 m | (60–80] → 55 m | (80–100] → 70 m | (100–120] → 100 m.'
+        };
+      }
       return {
-        tag: 'Phân biệt nhanh · Bảng khoảng cách an toàn (60 – 120 km/h)',
-        formula: '4 mốc khoảng cách chuẩn: 60 km/h → 35 m | (60–80] → 55 m | (80–100] → 70 m | (100–120] → 100 m | Dưới 60 km/h → chủ động giữ khoảng cách phù hợp.',
-        rule: 'Mẹo tính nhanh: Lấy mốc tốc độ lớn trừ 30 sẽ ra số gần nhất với đáp án đúng (60−30≈35; 80−30≈55; 100−30=70; 120−30≈100).'
+        tag: 'Phân biệt nhanh · Bảng khoảng cách an toàn (dưới 60 – 120 km/h)',
+        formula: 'Dưới 60 km/h: chủ động giữ khoảng cách phù hợp mật độ thực tế (chọn Cả hai ý trên). Khác với các mốc từ 60 km/h trở lên có số mét cố định.',
+        rule: '4 mốc cố định (TT 38/2024): 60 km/h → 35 m | (60–80] → 55 m | (80–100] → 70 m | (100–120] → 100 m.'
       };
     }
 
