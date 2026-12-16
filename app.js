@@ -3863,7 +3863,7 @@
       });
     }
 
-    ['nav-link-method', 'nav-link-library'].forEach(linkId => {
+    ['nav-link-quickflip', 'nav-link-library'].forEach(linkId => {
       const linkEl = document.getElementById(linkId);
       if (!linkEl) return;
       linkEl.addEventListener('click', (e) => {

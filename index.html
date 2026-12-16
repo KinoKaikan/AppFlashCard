@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sổ Thẻ — Học Flashcard & Ôn Thi Trắc Nghiệm</title>
+  <title>FlashCard — Học Flashcard & Ôn Thi Trắc Nghiệm</title>
   <!-- Minimal Archival Index Card Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='14' width='84' height='72' rx='12' fill='%232D4F3E'/><line x1='22' y1='38' x2='78' y2='38' stroke='%23F9F8F6' stroke-width='4' stroke-linecap='round' opacity='0.5'/><line x1='22' y1='56' x2='66' y2='56' stroke='%23F9F8F6' stroke-width='5' stroke-linecap='round'/><line x1='22' y1='70' x2='52' y2='70' stroke='%23F9F8F6' stroke-width='5' stroke-linecap='round' opacity='0.75'/></svg>">
 
@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=6.6">
+  <link rel="stylesheet" href="styles.css?v=6.7">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -36,17 +36,16 @@
   <!-- Confetti Canvas -->
   <canvas id="confetti-canvas"></canvas>
 
-  <!-- Minimal Editorial Masthead -->
+  <!-- Minimal Clean Navbar -->
   <header>
     <div class="navbar">
       <a href="#" class="logo" id="nav-logo-btn">
         <span class="logo-mark" aria-hidden="true"></span>
-        <span class="logo-wordmark">Sổ Thẻ</span>
-        <span class="logo-edition">Index</span>
+        <span class="logo-wordmark">FlashCard</span>
       </a>
       <nav class="nav-actions">
-        <a href="#section-method" class="nav-link" id="nav-link-method">Phương pháp</a>
-        <a href="#section-library" class="nav-link" id="nav-link-library">Thư viện</a>
+        <a href="#section-library" class="nav-link" id="nav-link-library">Bàn học</a>
+        <a href="#section-quick-flip" class="nav-link" id="nav-link-quickflip">Lật thẻ nhanh</a>
         <button class="btn btn-outline btn-nav-pill" id="btn-nav-wrong" style="display: none;">
           <i data-lucide="bookmark"></i>
           <span>Cần ôn lại (<span id="nav-wrong-count">0</span>)</span>
@@ -62,39 +61,181 @@
   <main>
 
     <!-- =========================================================================
-         VIEW 1: LANDING & WORKSPACE VIEW (Product-First Warm Minimalism)
+         VIEW 1: APP-FIRST WORKSPACE & QUICK FLASHCARD VIEW
          ========================================================================= -->
     <section id="view-upload" class="view active">
 
-      <!-- PRODUCT-FIRST INTERACTIVE HERO STAGE (Asymmetric Editorial Grid) -->
-      <div class="editorial-stage">
-        <div class="stage-intro">
-          <p class="eyebrow">THẺ GHI CHÚ · LẶP LẠI NGẮT QUÃNG</p>
-          <h1 class="editorial-title">Lật thẻ, nhớ lâu,<br>không xao nhãng.</h1>
-          <p class="editorial-lead">
-            Thử lật ngay bộ thẻ bên cạnh. Tự đánh giá mức độ nhớ để hệ thống sắp lịch ôn lại đúng lúc bạn sắp quên — hoặc tải đề cương <code>.docx</code>, <code>.pdf</code> của riêng bạn.
-          </p>
-          <div class="stage-cta-row">
-            <button class="btn btn-primary" id="btn-hero-study-now">
-              <span>Học ngay</span>
-              <i data-lucide="arrow-right"></i>
+      <!-- =======================================================================
+           SECTION 1: ACTIVE WORKSPACE, FILE UPLOAD & SAVED DECKS (Top of Page)
+           ======================================================================= -->
+      <section class="workspace-top-section" id="section-library">
+        <!-- Active Deck Workspace Sheet (Shows first when dataset exists) -->
+        <div class="bank-info-card" id="bank-info-card" style="display: none;">
+          <div class="bank-header">
+            <div class="bank-title">
+              <span class="bank-status-dot" aria-hidden="true"></span>
+              <span class="bank-title-label">Bộ đề đang mở: <strong id="bank-filename">Đề cương</strong></span>
+            </div>
+            <span class="badge" id="bank-count-badge">0 câu</span>
+          </div>
+
+          <!-- Mastery Overall Progress Bar -->
+          <div class="mastery-progress-box">
+            <div class="mastery-info-row">
+              <span class="mastery-label">Tiến độ đã thuộc</span>
+              <span class="mastery-stats-text"><strong id="mastered-count-text">0</strong> / <span id="total-bank-text">0</span> câu (<span id="mastered-percent-text">0%</span>)</span>
+            </div>
+            <div class="progress-bar-bg" style="height: 6px; margin-top: 8px;">
+              <div class="progress-bar-fill" id="mastery-progress-fill" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Primary Study Modes (3 Most-Used Actions Right Up Front) -->
+          <div class="bank-actions-primary">
+            <button class="btn btn-primary btn-featured" id="btn-start-study-ordered">
+              <i data-lucide="list-ordered"></i>
+              <span>Học cả bộ 1–<strong id="ordered-bank-btn-count">0</strong> (chọn câu)</span>
             </button>
-            <button class="btn btn-secondary" id="btn-hero-upload-jump">
-              <i data-lucide="paperclip"></i>
-              <span>Tải tài liệu học</span>
+            <button class="btn btn-secondary btn-featured" id="btn-start-flashcard">
+              <i data-lucide="layers"></i>
+              <span>Học Flashcard (<strong id="fc-bank-btn-count">0</strong> thẻ)</span>
+            </button>
+            <button class="btn btn-ink btn-featured" id="btn-start-exam-c1">
+              <i data-lucide="car"></i>
+              <span>Thi Thử Bằng Lái C1 (35 câu · 22 phút)</span>
             </button>
           </div>
-          <div class="stage-meta-note">
-            <span>Hoạt động ngoại tuyến</span>
-            <span class="meta-dot">·</span>
-            <span>Hỗ trợ ảnh &amp; đề C1</span>
+
+          <!-- Dedicated Critical Questions Study Strip (Shown when active deck contains Câu điểm liệt) -->
+          <div class="critical-study-strip" id="critical-study-strip" style="display: none;">
+            <div class="critical-strip-info">
+              <div class="critical-strip-title">
+                <span class="critical-badge">Điểm liệt</span>
+                <strong>Ôn tất cả <span id="critical-total-count">0</span> câu điểm liệt</strong>
+              </div>
+              <p class="critical-strip-sub">
+                Đã thuộc <strong id="critical-mastered-count">0</strong> / <span id="critical-total-count-sub">0</span> câu · Sai 1 câu điểm liệt sẽ bị trượt bài thi sát hạch.
+              </p>
+            </div>
+            <div class="critical-strip-actions">
+              <button class="btn btn-danger btn-sm" id="btn-start-critical-quiz">
+                <i data-lucide="shield-alert"></i>
+                <span>Trắc nghiệm tất cả</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btn-start-critical-fc">
+                <i data-lucide="layers"></i>
+                <span>Flashcard điểm liệt</span>
+              </button>
+              <button class="btn btn-outline btn-sm" id="btn-view-critical-list">
+                <i data-lucide="list"></i>
+                <span>Xem danh sách</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Secondary Study Tools -->
+          <div class="bank-actions bank-actions-secondary">
+            <button class="btn btn-secondary" id="btn-start-unlearned">
+              <i data-lucide="zap"></i>
+              <span>20 câu chưa thuộc (<strong id="unlearned-count-btn">0</strong>)</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-open-categories">
+              <i data-lucide="book-open"></i>
+              <span>Học theo chương (<strong id="categories-count-btn">0 Phần</strong>)</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-start-exam60">
+              <i data-lucide="award"></i>
+              <span>Thi thử 60 câu</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-start-quiz">
+              <i data-lucide="shuffle"></i>
+              <span>Luyện ngẫu nhiên (<strong id="total-bank-btn-count">0</strong>)</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-view-all-q">
+              <i data-lucide="list"></i>
+              <span>Danh sách &amp; đáp án</span>
+            </button>
+            <button class="btn btn-secondary" id="btn-start-wrong" style="display: none;">
+              <i data-lucide="bookmark-check"></i>
+              <span>Ôn câu sai (<strong id="wrong-count-btn">0</strong>)</span>
+            </button>
+          </div>
+
+          <div class="bank-utility-row">
+            <button class="text-action-btn" id="btn-reset-mastery" title="Đặt lại tiến độ đã thuộc về 0">
+              <i data-lucide="rotate-ccw"></i> Đặt lại tiến độ
+            </button>
+            <button class="text-action-btn text-action-danger" id="btn-clear-bank">
+              <i data-lucide="trash-2"></i> Xóa bộ đề hiện tại
+            </button>
           </div>
         </div>
 
-        <!-- LIVE INTERACTIVE INDEX CARD RIGHT ON LANDING -->
-        <div class="landing-deck-stage">
+        <!-- Compact Tactile File Upload Strip -->
+        <div class="upload-card" id="drop-zone">
+          <div class="upload-strip-left">
+            <div class="upload-icon-wrapper">
+              <i data-lucide="file-up"></i>
+            </div>
+            <div class="upload-copy">
+              <h3>Nạp file đề cương <code>.docx</code>, <code>.pdf</code>, <code>.txt</code> hoặc <code>.json</code></h3>
+              <p>Tự động nhận diện đáp án tô đậm / gạch chân, kiểu đáp án số (1–4), câu điểm liệt và hình ảnh.</p>
+            </div>
+          </div>
+          <div class="upload-strip-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
+              <i data-lucide="upload"></i> Chọn file
+            </button>
+            <button class="btn btn-outline" id="btn-load-sample" title="Nạp bộ đề mẫu [VNR202]">
+              <i data-lucide="book-open"></i> Đề mẫu
+            </button>
+          </div>
+          <input type="file" id="file-input" class="file-input" accept=".docx,.pdf,.txt,.json">
+        </div>
+
+        <!-- Upload / Parsing Progress Indicator -->
+        <div class="upload-progress-box" id="upload-progress-box" style="display: none;">
+          <div class="upload-progress-header">
+            <span id="upload-progress-label">Đang phân tích file...</span>
+            <strong id="upload-progress-percent">0%</strong>
+          </div>
+          <div class="progress-bar-bg" style="height: 6px; margin-top: 10px;">
+            <div class="progress-bar-fill" id="upload-progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Book Table-of-Contents Style Multi-Deck List -->
+        <div class="decks-container" id="decks-container" style="display: none;">
+          <div class="decks-header">
+            <div class="decks-title">
+              <span>Bộ thẻ đã lưu</span>
+              <span class="toc-count" id="decks-count-text">0</span>
+            </div>
+            <button class="text-action-btn" id="btn-add-deck" onclick="document.getElementById('file-input').click()">
+              <i data-lucide="plus"></i> Thêm bộ thẻ mới
+            </button>
+          </div>
+          <div class="decks-toc-list" id="decks-grid">
+            <!-- Dynamically populated by JS in book-index style -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =======================================================================
+           SECTION 2: COMPACT QUICK-FLIP FLASHCARD PREVIEW
+           ======================================================================= -->
+      <section class="quick-flip-section" id="section-quick-flip">
+        <div class="quick-flip-header">
+          <div>
+            <h2 class="quick-flip-title">Lật thẻ nhanh</h2>
+            <p class="quick-flip-sub">Chạm thẻ hoặc bấm <kbd>Space</kbd> để xem đáp án và tự đánh giá mức độ nhớ.</p>
+          </div>
+        </div>
+
+        <!-- LIVE INTERACTIVE INDEX CARD -->
+        <div class="landing-deck-stage quick-flip-stage">
           <div class="landing-deck-bar">
-            <span class="landing-deck-source" id="landing-fc-source">Thẻ thử nghiệm · Triết học &amp; Tâm lý học tập</span>
+            <span class="landing-deck-source" id="landing-fc-source">Thẻ mẫu · Phương pháp học &amp; Ôn thi</span>
             <span class="landing-deck-counter" id="landing-fc-counter">01 / 05</span>
           </div>
 
@@ -103,7 +244,6 @@
           </div>
 
           <div class="landing-card-scene">
-            <!-- Tactile Paper Stack Layers Behind Active Card -->
             <div class="paper-stack-layer stack-2" aria-hidden="true"></div>
             <div class="paper-stack-layer stack-1" aria-hidden="true"></div>
 
@@ -156,7 +296,7 @@
             </div>
           </div>
 
-          <!-- Instant Self-Rating & Card Navigation Bar (Desktop 1-row, Mobile thumb-friendly 2-row) -->
+          <!-- Instant Self-Rating & Card Navigation Bar -->
           <div class="landing-controls-row">
             <button class="icon-nav-btn nav-prev-btn" id="landing-fc-prev" title="Thẻ trước (←)" aria-label="Thẻ trước">
               <i data-lucide="arrow-left"></i>
@@ -182,253 +322,6 @@
               <span class="mobile-nav-label">Thẻ sau</span>
               <i data-lucide="arrow-right"></i>
             </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- =======================================================================
-           SECTION 1: SPACED REPETITION (Forgetting Curve + Editorial Timeline)
-           ======================================================================= -->
-      <section class="editorial-section" id="section-method">
-        <div class="section-header-row">
-          <span class="section-index">01</span>
-          <div>
-            <h2 class="section-heading">Cách hoạt động: Lặp lại ngắt quãng</h2>
-            <p class="section-caption">Ôn lại đúng thời điểm trí nhớ bắt đầu mờ đi thay vì nhồi nhét một đêm trước kỳ thi.</p>
-          </div>
-        </div>
-
-        <div class="sr-layout">
-          <!-- Bespoke Minimal Forgetting Curve SVG -->
-          <div class="sr-chart-card">
-            <div class="sr-chart-header">
-              <span>Đường cong quên lãng Ebbinghaus</span>
-              <div class="sr-chart-legend">
-                <span><i class="sr-line-solid"></i> Có lặp lại ngắt quãng</span>
-                <span><i class="sr-line-dashed"></i> Không ôn lại</span>
-              </div>
-            </div>
-            <svg viewBox="0 0 480 210" class="sr-svg" role="img" aria-label="Biểu đồ đường cong quên lãng và lặp lại ngắt quãng">
-              <!-- Subtle Horizontal Gridlines -->
-              <line x1="42" y1="24" x2="460" y2="24" class="svg-grid" />
-              <line x1="42" y1="68" x2="460" y2="68" class="svg-grid" />
-              <line x1="42" y1="112" x2="460" y2="112" class="svg-grid" />
-              <line x1="42" y1="156" x2="460" y2="156" class="svg-grid" />
-              <line x1="42" y1="180" x2="460" y2="180" class="svg-axis" />
-
-              <!-- Y-axis labels -->
-              <text x="34" y="28" class="svg-label" text-anchor="end">100%</text>
-              <text x="34" y="72" class="svg-label" text-anchor="end">75%</text>
-              <text x="34" y="116" class="svg-label" text-anchor="end">50%</text>
-              <text x="34" y="160" class="svg-label" text-anchor="end">25%</text>
-
-              <!-- X-axis labels -->
-              <text x="52" y="198" class="svg-label" text-anchor="middle">Ngày 0</text>
-              <text x="132" y="198" class="svg-label" text-anchor="middle">Ngày 1</text>
-              <text x="232" y="198" class="svg-label" text-anchor="middle">Ngày 4</text>
-              <text x="346" y="198" class="svg-label" text-anchor="middle">Ngày 10</text>
-              <text x="450" y="198" class="svg-label" text-anchor="middle">Ngày 21</text>
-
-              <!-- Dashed Unreviewed Forgetting Curve -->
-              <path d="M 52 26 Q 95 125, 165 152 T 456 172" fill="none" class="svg-curve-decay" />
-
-              <!-- Solid Spaced Repetition Curve (Moss Green #2D4F3E) -->
-              <path d="M 52 26 Q 88 80, 132 96 L 132 28 Q 178 62, 232 74 L 232 27 Q 286 48, 346 56 L 346 26 Q 400 36, 456 40" fill="none" class="svg-curve-retain" />
-
-              <!-- Review Checkpoint Dots -->
-              <circle cx="52" cy="26" r="4" class="svg-dot" />
-              <circle cx="132" cy="28" r="4" class="svg-dot" />
-              <circle cx="232" cy="27" r="4" class="svg-dot" />
-              <circle cx="346" cy="26" r="4" class="svg-dot" />
-            </svg>
-          </div>
-
-          <!-- Compact Editorial Timeline -->
-          <ol class="sr-timeline">
-            <li class="sr-step">
-              <span class="sr-step-time">Lần 1 · 10 phút</span>
-              <div class="sr-step-content">
-                <strong>Đánh dấu "Quên"</strong>
-                <p>Thẻ được xếp ngay vào danh sách cần ôn lại trong phiên học hiện tại cho tới khi bạn tự gọi ra được đáp án.</p>
-              </div>
-            </li>
-            <li class="sr-step">
-              <span class="sr-step-time">Lần 2 · 1 ngày</span>
-              <div class="sr-step-content">
-                <strong>Đánh dấu "Nhớ mang máng"</strong>
-                <p>Củng cố trí nhớ ngắn hạn bằng một nhịp nhắc nhẹ vào ngày hôm sau trước khi kiến thức rơi xuống dưới ngưỡng 50%.</p>
-              </div>
-            </li>
-            <li class="sr-step">
-              <span class="sr-step-time">Lần 3 · 4 → 21 ngày</span>
-              <div class="sr-step-content">
-                <strong>Đánh dấu "Thuộc lòng"</strong>
-                <p>Khoảng nghỉ giãn dần theo tiến độ để bạn chỉ tốn thời gian cho những câu thực sự khó nhớ.</p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- =======================================================================
-           SECTION 2: WORKSPACE & BOOK-INDEX DECK LIBRARY
-           ======================================================================= -->
-      <section class="editorial-section" id="section-library">
-        <div class="section-header-row">
-          <span class="section-index">02</span>
-          <div>
-            <h2 class="section-heading">Thư viện bộ thẻ &amp; Bàn học</h2>
-            <p class="section-caption">Nạp file đề cương Word, PDF hoặc chọn bộ thẻ có sẵn để bắt đầu phiên học hay thi thử C1.</p>
-          </div>
-        </div>
-
-        <!-- Tactile File Upload Strip -->
-        <div class="upload-card" id="drop-zone">
-          <div class="upload-strip-left">
-            <div class="upload-icon-wrapper">
-              <i data-lucide="file-up"></i>
-            </div>
-            <div class="upload-copy">
-              <h3>Kéo thả file <code>.docx</code>, <code>.pdf</code>, <code>.txt</code> hoặc <code>.json</code></h3>
-              <p>Tự động nhận diện đáp án tô đậm / gạch chân, kiểu đáp án đánh số (1–4) và trích xuất hình ảnh câu hỏi.</p>
-            </div>
-          </div>
-          <div class="upload-strip-actions">
-            <button class="btn btn-primary" onclick="document.getElementById('file-input').click()">
-              <i data-lucide="upload"></i> Chọn file
-            </button>
-            <button class="btn btn-outline" id="btn-load-sample" title="Nạp bộ đề mẫu [VNR202]">
-              <i data-lucide="book-open"></i> Nạp đề mẫu
-            </button>
-          </div>
-          <input type="file" id="file-input" class="file-input" accept=".docx,.pdf,.txt,.json">
-        </div>
-
-        <!-- Upload / Parsing Progress Indicator -->
-        <div class="upload-progress-box" id="upload-progress-box" style="display: none;">
-          <div class="upload-progress-header">
-            <span id="upload-progress-label">Đang phân tích file...</span>
-            <strong id="upload-progress-percent">0%</strong>
-          </div>
-          <div class="progress-bar-bg" style="height: 6px; margin-top: 10px;">
-            <div class="progress-bar-fill" id="upload-progress-fill" style="width: 0%;"></div>
-          </div>
-        </div>
-
-        <!-- Active Deck Workspace Sheet (Shows if dataset exists in storage) -->
-        <div class="bank-info-card" id="bank-info-card" style="display: none;">
-          <div class="bank-header">
-            <div class="bank-title">
-              <span class="bank-status-dot" aria-hidden="true"></span>
-              <span class="bank-title-label">Đang mở: <strong id="bank-filename">Đề cương</strong></span>
-            </div>
-            <span class="badge" id="bank-count-badge">0 câu</span>
-          </div>
-
-          <!-- Mastery Overall Progress Bar -->
-          <div class="mastery-progress-box">
-            <div class="mastery-info-row">
-              <span class="mastery-label">Tiến độ đã thuộc</span>
-              <span class="mastery-stats-text"><strong id="mastered-count-text">0</strong> / <span id="total-bank-text">0</span> câu (<span id="mastered-percent-text">0%</span>)</span>
-            </div>
-            <div class="progress-bar-bg" style="height: 6px; margin-top: 8px;">
-              <div class="progress-bar-fill" id="mastery-progress-fill" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <!-- Tiered Workspace Actions (Primary Study Modes + Compact Secondary Tools) -->
-          <div class="bank-actions-primary">
-            <button class="btn btn-primary btn-featured" id="btn-start-flashcard">
-              <i data-lucide="layers"></i>
-              <span>Học Flashcard (<strong id="fc-bank-btn-count">0</strong> thẻ)</span>
-            </button>
-            <button class="btn btn-ink btn-featured" id="btn-start-exam-c1">
-              <i data-lucide="car"></i>
-              <span>Thi Thử Bằng Lái C1 (35 câu · 22 phút)</span>
-            </button>
-          </div>
-
-          <!-- Dedicated Critical Questions Study Strip (Shown when active deck contains Câu điểm liệt) -->
-          <div class="critical-study-strip" id="critical-study-strip" style="display: none;">
-            <div class="critical-strip-info">
-              <div class="critical-strip-title">
-                <span class="critical-badge">Điểm liệt</span>
-                <strong>Ôn tất cả <span id="critical-total-count">0</span> câu điểm liệt</strong>
-              </div>
-              <p class="critical-strip-sub">
-                Đã thuộc <strong id="critical-mastered-count">0</strong> / <span id="critical-total-count-sub">0</span> câu · Sai 1 câu điểm liệt sẽ bị trượt bài thi sát hạch.
-              </p>
-            </div>
-            <div class="critical-strip-actions">
-              <button class="btn btn-danger btn-sm" id="btn-start-critical-quiz">
-                <i data-lucide="shield-alert"></i>
-                <span>Trắc nghiệm tất cả</span>
-              </button>
-              <button class="btn btn-secondary btn-sm" id="btn-start-critical-fc">
-                <i data-lucide="layers"></i>
-                <span>Flashcard điểm liệt</span>
-              </button>
-              <button class="btn btn-outline btn-sm" id="btn-view-critical-list">
-                <i data-lucide="list"></i>
-                <span>Xem danh sách</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="bank-actions bank-actions-secondary">
-            <button class="btn btn-secondary" id="btn-start-study-ordered">
-              <i data-lucide="list-ordered"></i>
-              <span>Học cả bộ 1–<strong id="ordered-bank-btn-count">0</strong> (chọn câu)</span>
-            </button>
-            <button class="btn btn-secondary" id="btn-start-unlearned">
-              <i data-lucide="zap"></i>
-              <span>20 câu chưa thuộc (<strong id="unlearned-count-btn">0</strong>)</span>
-            </button>
-            <button class="btn btn-secondary" id="btn-open-categories">
-              <i data-lucide="book-open"></i>
-              <span>Học theo chương (<strong id="categories-count-btn">0 Phần</strong>)</span>
-            </button>
-            <button class="btn btn-secondary" id="btn-start-exam60">
-              <i data-lucide="award"></i>
-              <span>Thi thử 60 câu</span>
-            </button>
-            <button class="btn btn-secondary" id="btn-start-quiz">
-              <i data-lucide="shuffle"></i>
-              <span>Luyện tập tất cả (<strong id="total-bank-btn-count">0</strong>)</span>
-            </button>
-            <button class="btn btn-secondary" id="btn-view-all-q">
-              <i data-lucide="list"></i>
-              <span>Danh sách &amp; đáp án</span>
-            </button>
-            <button class="btn btn-secondary" id="btn-start-wrong" style="display: none;">
-              <i data-lucide="bookmark-check"></i>
-              <span>Ôn câu sai (<strong id="wrong-count-btn">0</strong>)</span>
-            </button>
-          </div>
-
-          <div class="bank-utility-row">
-            <button class="text-action-btn" id="btn-reset-mastery" title="Đặt lại tiến độ đã thuộc về 0">
-              <i data-lucide="rotate-ccw"></i> Đặt lại tiến độ
-            </button>
-            <button class="text-action-btn text-action-danger" id="btn-clear-bank">
-              <i data-lucide="trash-2"></i> Xóa bộ đề hiện tại
-            </button>
-          </div>
-        </div>
-
-        <!-- Book Table-of-Contents Style Multi-Deck List -->
-        <div class="decks-container" id="decks-container" style="display: none;">
-          <div class="decks-header">
-            <div class="decks-title">
-              <span>Mục lục bộ thẻ đã lưu</span>
-              <span class="toc-count" id="decks-count-text">0</span>
-            </div>
-            <button class="text-action-btn" id="btn-add-deck" onclick="document.getElementById('file-input').click()">
-              <i data-lucide="plus"></i> Thêm bộ thẻ mới
-            </button>
-          </div>
-          <div class="decks-toc-list" id="decks-grid">
-            <!-- Dynamically populated by JS in book-index style -->
           </div>
         </div>
       </section>
@@ -841,7 +734,7 @@
 
   <footer class="editorial-footer">
     <div class="footer-inner">
-      <span>Sổ Thẻ — Không gian ôn tập tối giản cho sinh viên</span>
+      <span>FlashCard — Học tập &amp; ôn thi tập trung</span>
       <span class="footer-kbd-note">Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>←</kbd> <kbd>→</kbd> chuyển thẻ</span>
     </div>
   </footer>
@@ -858,8 +751,8 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Application Logic JS -->
-  <script src="parser.js?v=6.6"></script>
-  <script src="app.js?v=6.6"></script>
+  <script src="parser.js?v=6.7"></script>
+  <script src="app.js?v=6.7"></script>
 
 </body>
 </html>
