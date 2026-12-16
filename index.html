@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=6.0">
+  <link rel="stylesheet" href="styles.css?v=6.3">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -112,16 +112,20 @@
                 <!-- Front Face -->
                 <div class="landing-card-face landing-card-front">
                   <div class="index-card-top">
-                    <span class="index-card-tag" id="landing-fc-tag">MẶT TRƯỚC</span>
+                    <div class="index-card-top-left">
+                      <span class="index-card-tag" id="landing-fc-tag">MẶT TRƯỚC</span>
+                      <span class="critical-badge" id="landing-fc-critical" style="display: none;">Điểm liệt</span>
+                    </div>
                     <span class="index-card-index" id="landing-fc-num">#01</span>
                   </div>
                   <div class="index-card-body">
                     <h2 class="index-card-prompt" id="landing-fc-front">
                       Hiệu ứng kiểm tra (Testing Effect) trong khoa học nhận thức là gì?
                     </h2>
+                    <div class="question-images-container landing-card-images" id="landing-fc-images" style="display: none;"></div>
                   </div>
                   <div class="index-card-footer">
-                    <span class="tap-hint">Chạm vào thẻ để xem lời giải</span>
+                    <span class="tap-hint">Chạm vào thẻ để xem đáp án</span>
                     <span class="kbd-hint-group">
                       <kbd>Space</kbd> lật thẻ <span class="kbd-sep">·</span> <kbd>←</kbd><kbd>→</kbd> chuyển
                     </span>
@@ -131,16 +135,18 @@
                 <!-- Back Face -->
                 <div class="landing-card-face landing-card-back">
                   <div class="index-card-top">
-                    <span class="index-card-tag tag-answer">LỜI GIẢI</span>
+                    <div class="index-card-top-left">
+                      <span class="index-card-tag tag-answer">ĐÁP ÁN &amp; LỜI GIẢI</span>
+                    </div>
                     <span class="index-card-index" id="landing-fc-num-back">#01</span>
                   </div>
-                  <div class="index-card-body">
-                    <p class="index-card-answer" id="landing-fc-back">
+                  <div class="index-card-body index-card-body-back">
+                    <div class="index-card-answer" id="landing-fc-back">
                       Việc chủ động gợi nhớ kiến thức từ trí nhớ (qua flashcard hoặc tự kiểm tra) giúp củng cố đường dẫn thần kinh bền vững hơn nhiều so với đọc lại ghi chép thụ động.
-                    </p>
+                    </div>
                   </div>
                   <div class="index-card-footer">
-                    <span class="tap-hint" id="landing-fc-status">Đánh giá mức độ nhớ bên dưới</span>
+                    <span class="tap-hint" id="landing-fc-status">Chọn mức độ nhớ bên dưới</span>
                     <span class="kbd-hint-group">
                       <kbd>1</kbd> Quên <span class="kbd-sep">·</span> <kbd>2</kbd> Mơ hồ <span class="kbd-sep">·</span> <kbd>3</kbd> Thuộc
                     </span>
@@ -150,10 +156,11 @@
             </div>
           </div>
 
-          <!-- Instant Self-Rating & Card Navigation Bar -->
+          <!-- Instant Self-Rating & Card Navigation Bar (Desktop 1-row, Mobile thumb-friendly 2-row) -->
           <div class="landing-controls-row">
-            <button class="icon-nav-btn" id="landing-fc-prev" title="Thẻ trước (←)" aria-label="Thẻ trước">
+            <button class="icon-nav-btn nav-prev-btn" id="landing-fc-prev" title="Thẻ trước (←)" aria-label="Thẻ trước">
               <i data-lucide="arrow-left"></i>
+              <span class="mobile-nav-label">Thẻ trước</span>
             </button>
 
             <div class="rating-group" role="group" aria-label="Tự đánh giá mức độ nhớ">
@@ -171,7 +178,8 @@
               </button>
             </div>
 
-            <button class="icon-nav-btn" id="landing-fc-next" title="Thẻ tiếp theo (→)" aria-label="Thẻ tiếp theo">
+            <button class="icon-nav-btn nav-next-btn" id="landing-fc-next" title="Thẻ tiếp theo (→)" aria-label="Thẻ tiếp theo">
+              <span class="mobile-nav-label">Thẻ sau</span>
               <i data-lucide="arrow-right"></i>
             </button>
           </div>
@@ -328,39 +336,69 @@
             </div>
           </div>
 
-          <!-- Clean Tactile Action Matrix (All IDs preserved!) -->
-          <div class="bank-actions">
-            <button class="btn btn-primary" id="btn-start-flashcard">
+          <!-- Tiered Workspace Actions (Primary Study Modes + Compact Secondary Tools) -->
+          <div class="bank-actions-primary">
+            <button class="btn btn-primary btn-featured" id="btn-start-flashcard">
               <i data-lucide="layers"></i>
               <span>Học Flashcard (<strong id="fc-bank-btn-count">0</strong> thẻ)</span>
             </button>
-            <button class="btn btn-ink" id="btn-start-exam-c1">
+            <button class="btn btn-ink btn-featured" id="btn-start-exam-c1">
               <i data-lucide="car"></i>
               <span>Thi Thử Bằng Lái C1 (35 câu · 22 phút)</span>
             </button>
+          </div>
+
+          <!-- Dedicated Critical Questions Study Strip (Shown when active deck contains Câu điểm liệt) -->
+          <div class="critical-study-strip" id="critical-study-strip" style="display: none;">
+            <div class="critical-strip-info">
+              <div class="critical-strip-title">
+                <span class="critical-badge">Điểm liệt</span>
+                <strong>Ôn tất cả <span id="critical-total-count">0</span> câu điểm liệt</strong>
+              </div>
+              <p class="critical-strip-sub">
+                Đã thuộc <strong id="critical-mastered-count">0</strong> / <span id="critical-total-count-sub">0</span> câu · Sai 1 câu điểm liệt sẽ bị trượt bài thi sát hạch.
+              </p>
+            </div>
+            <div class="critical-strip-actions">
+              <button class="btn btn-danger btn-sm" id="btn-start-critical-quiz">
+                <i data-lucide="shield-alert"></i>
+                <span>Trắc nghiệm tất cả</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" id="btn-start-critical-fc">
+                <i data-lucide="layers"></i>
+                <span>Flashcard điểm liệt</span>
+              </button>
+              <button class="btn btn-outline btn-sm" id="btn-view-critical-list">
+                <i data-lucide="list"></i>
+                <span>Xem danh sách</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bank-actions bank-actions-secondary">
             <button class="btn btn-secondary" id="btn-start-unlearned">
               <i data-lucide="zap"></i>
-              <span>Học 20 câu chưa thuộc (<strong id="unlearned-count-btn">0</strong>)</span>
+              <span>20 câu chưa thuộc (<strong id="unlearned-count-btn">0</strong>)</span>
             </button>
             <button class="btn btn-secondary" id="btn-open-categories">
               <i data-lucide="book-open"></i>
-              <span>Học theo phần / chương (<strong id="categories-count-btn">0 Phần</strong>)</span>
+              <span>Học theo chương (<strong id="categories-count-btn">0 Phần</strong>)</span>
             </button>
             <button class="btn btn-secondary" id="btn-start-exam60">
               <i data-lucide="award"></i>
-              <span>Thi thử ngẫu nhiên (60 câu)</span>
+              <span>Thi thử 60 câu</span>
             </button>
             <button class="btn btn-secondary" id="btn-start-quiz">
               <i data-lucide="shuffle"></i>
-              <span>Luyện tập tất cả (<strong id="total-bank-btn-count">0</strong> câu)</span>
+              <span>Luyện tập tất cả (<strong id="total-bank-btn-count">0</strong>)</span>
             </button>
             <button class="btn btn-secondary" id="btn-view-all-q">
               <i data-lucide="list"></i>
-              <span>Danh sách câu hỏi &amp; đáp án</span>
+              <span>Danh sách &amp; đáp án</span>
             </button>
             <button class="btn btn-secondary" id="btn-start-wrong" style="display: none;">
               <i data-lucide="bookmark-check"></i>
-              <span>Ôn tập câu sai (<strong id="wrong-count-btn">0</strong>)</span>
+              <span>Ôn câu sai (<strong id="wrong-count-btn">0</strong>)</span>
             </button>
           </div>
 
@@ -425,7 +463,7 @@
           <button class="btn-quit" id="btn-fc-quit">
             <i data-lucide="arrow-left"></i> Quay lại thư viện
           </button>
-          <span class="quiz-mode-tag">Chế độ Flashcard</span>
+          <span class="quiz-mode-tag" id="fc-mode-tag">Chế độ Flashcard</span>
         </div>
 
         <div class="progress-container">
@@ -439,7 +477,7 @@
       <!-- 3D Card Area with Side Navigation -->
       <div class="flashcard-stage-wrapper">
         <button class="btn btn-secondary fc-side-btn fc-side-prev" id="btn-fc-prev" title="Thẻ trước (←)">
-          <i data-lucide="chevron-left"></i>
+          <i data-lucide="chevron-left"></i> <span class="mobile-nav-label">Thẻ trước</span>
         </button>
 
         <div class="flashcard-container">
@@ -448,8 +486,11 @@
               <!-- Front Face: Question Only -->
               <div class="flashcard-front">
                 <div class="fc-hint">
-                  <span>Mặt trước · Chạm để lật</span>
-                  <span class="critical-badge" id="fc-critical-badge" style="display: none; margin-left: 8px;">⚠️ ĐIỂM LIỆT</span>
+                  <span class="fc-hint-left">
+                    <span>Mặt trước</span>
+                    <span class="critical-badge" id="fc-critical-badge" style="display: none;">Điểm liệt</span>
+                  </span>
+                  <span class="fc-card-meta-num" id="fc-card-num">#01</span>
                 </div>
                 <div class="fc-front-body">
                   <h2 class="fc-question-text" id="fc-front-text">
@@ -458,19 +499,30 @@
                   <div class="question-images-container fc-images-container" id="fc-front-images" style="display: none;"></div>
                 </div>
                 <div class="fc-card-kbd-row">
-                  <kbd>Space</kbd> lật thẻ <span class="kbd-sep">·</span> <kbd>←</kbd> <kbd>→</kbd> chuyển thẻ
+                  <span class="fc-tap-note">Chạm thẻ để lật xem đáp án</span>
+                  <span class="kbd-hint-group">
+                    <kbd>Space</kbd> lật thẻ <span class="kbd-sep">·</span> <kbd>←</kbd><kbd>→</kbd> chuyển
+                  </span>
                 </div>
               </div>
               <!-- Back Face: Correct Answer Only -->
               <div class="flashcard-back">
                 <div class="fc-hint fc-hint-answer">
-                  <i data-lucide="check-circle-2"></i> Đáp án đúng
+                  <span class="fc-hint-left">
+                    <i data-lucide="check-circle-2"></i> Đáp án đúng
+                  </span>
+                  <span class="fc-card-meta-num" id="fc-card-num-back">#01</span>
                 </div>
-                <div class="fc-answer-box" id="fc-back-text">
-                  Nội dung đáp án đúng...
+                <div class="fc-back-body">
+                  <div class="fc-answer-box" id="fc-back-text">
+                    Nội dung đáp án đúng...
+                  </div>
                 </div>
                 <div class="fc-card-kbd-row">
-                  <kbd>Space</kbd> úp thẻ <span class="kbd-sep">·</span> <kbd>→</kbd> thẻ tiếp theo
+                  <span class="fc-tap-note">Chạm thẻ để quay về câu hỏi</span>
+                  <span class="kbd-hint-group">
+                    <kbd>Space</kbd> úp thẻ <span class="kbd-sep">·</span> <kbd>→</kbd> thẻ tiếp
+                  </span>
                 </div>
               </div>
             </div>
@@ -583,6 +635,9 @@
           <div class="feedback-msg" id="feedback-msg">
             <!-- Instant feedback icons & text -->
           </div>
+
+          <!-- Study Tip & Explanation Box (Revealed after answering in practice modes) -->
+          <div class="explanation-box" id="explanation-box" style="display: none;"></div>
 
           <!-- Inline Nav Controls for C1 Exam Mode -->
           <div class="c1-inline-nav" id="c1-inline-nav" style="display: none;">
@@ -747,7 +802,7 @@
   <footer class="editorial-footer">
     <div class="footer-inner">
       <span>Sổ Thẻ — Không gian ôn tập tối giản cho sinh viên</span>
-      <span>Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>←</kbd> <kbd>→</kbd> chuyển thẻ</span>
+      <span class="footer-kbd-note">Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>←</kbd> <kbd>→</kbd> chuyển thẻ</span>
     </div>
   </footer>
 
@@ -763,8 +818,8 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Application Logic JS -->
-  <script src="parser.js?v=6.0"></script>
-  <script src="app.js?v=6.0"></script>
+  <script src="parser.js?v=6.3"></script>
+  <script src="app.js?v=6.3"></script>
 
 </body>
 </html>

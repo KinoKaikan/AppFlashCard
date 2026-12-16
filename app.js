@@ -119,12 +119,24 @@
       btnResetMastery: document.getElementById('btn-reset-mastery'),
       btnClearBank: document.getElementById('btn-clear-bank'),
 
+      // Critical Questions Study Strip DOM
+      criticalStudyStrip: document.getElementById('critical-study-strip'),
+      criticalTotalCount: document.getElementById('critical-total-count'),
+      criticalTotalCountSub: document.getElementById('critical-total-count-sub'),
+      criticalMasteredCount: document.getElementById('critical-mastered-count'),
+      btnStartCriticalQuiz: document.getElementById('btn-start-critical-quiz'),
+      btnStartCriticalFc: document.getElementById('btn-start-critical-fc'),
+      btnViewCriticalList: document.getElementById('btn-view-critical-list'),
+
       // Flashcard View DOM
       btnFcQuit: document.getElementById('btn-fc-quit'),
+      fcModeTag: document.getElementById('fc-mode-tag'),
       fcProgressFill: document.getElementById('fc-progress-fill'),
       fcProgressText: document.getElementById('fc-progress-text'),
       flashcardCard: document.getElementById('flashcard-card'),
       fcCriticalBadge: document.getElementById('fc-critical-badge'),
+      fcCardNum: document.getElementById('fc-card-num'),
+      fcCardNumBack: document.getElementById('fc-card-num-back'),
       fcFrontText: document.getElementById('fc-front-text'),
       fcFrontImages: document.getElementById('fc-front-images'),
       fcBackText: document.getElementById('fc-back-text'),
@@ -157,6 +169,7 @@
       qImagesContainer: document.getElementById('q-images-container'),
       optionsContainer: document.getElementById('options-container'),
       feedbackMsg: document.getElementById('feedback-msg'),
+      explanationBox: document.getElementById('explanation-box'),
       c1InlineNav: document.getElementById('c1-inline-nav'),
       btnC1Prev: document.getElementById('btn-c1-prev'),
       btnC1Next: document.getElementById('btn-c1-next'),
@@ -360,6 +373,122 @@
     );
   }
 
+  function cleanText(str) {
+    if (QP.cleanDisplayText) return QP.cleanDisplayText(str);
+    return String(str || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function buildExplanationHTML(questionObj, compact = false) {
+    if (!QP.getSpeedTipExplanation || !questionObj) return '';
+    const tip = QP.getSpeedTipExplanation(questionObj);
+    if (!tip) return '';
+    return `
+      <div class="explanation-box${compact ? ' compact' : ''}">
+        <div class="explanation-header">
+          <i data-lucide="lightbulb"></i>
+          <span>${escapeHTML(tip.tag)}</span>
+        </div>
+        <div class="explanation-formula">${escapeHTML(tip.formula)}</div>
+        ${tip.rule ? `<div class="explanation-rule">${escapeHTML(tip.rule)}</div>` : ''}
+      </div>
+    `;
+  }
+
+  function renderExplanationInto(containerEl, questionObj) {
+    if (!containerEl) return;
+    if (!QP.getSpeedTipExplanation || !questionObj) {
+      containerEl.style.display = 'none';
+      containerEl.innerHTML = '';
+      return;
+    }
+    const tip = QP.getSpeedTipExplanation(questionObj);
+    if (!tip) {
+      containerEl.style.display = 'none';
+      containerEl.innerHTML = '';
+      return;
+    }
+    containerEl.innerHTML = `
+      <div class="explanation-header">
+        <i data-lucide="lightbulb"></i>
+        <span>${escapeHTML(tip.tag)}</span>
+      </div>
+      <div class="explanation-formula">${escapeHTML(tip.formula)}</div>
+      ${tip.rule ? `<div class="explanation-rule">${escapeHTML(tip.rule)}</div>` : ''}
+    `;
+    containerEl.style.display = 'block';
+  }
+
+  function renderAnswerBreakdown(targetEl, questionObj, fallbackText = 'N/A') {
+    if (!targetEl) return;
+    if (!questionObj || !Array.isArray(questionObj.options) || questionObj.options.length === 0) {
+      targetEl.textContent = cleanText(fallbackText);
+      return;
+    }
+
+    const correctOpt = questionObj.options.find(o => o && o.isCorrect) || questionObj.options[0];
+    const correctText = cleanText(correctOpt ? correctOpt.text : fallbackText);
+    const allAbovePattern = /(ba nhận định|cả hai ý|cả 2 ý|cả ba ý|cả 3 ý|tất cả|ba phương án|ý 1 và ý|ý 2 và ý)/i;
+    const isAllAbove = allAbovePattern.test(correctText);
+    const tipHTML = buildExplanationHTML(questionObj, true);
+
+    if (isAllAbove && questionObj.options.length > 1) {
+      let choicesListHTML = '';
+      questionObj.options.forEach((opt, oIdx) => {
+        if (opt !== correctOpt) {
+          const label = getOptionLabel(questionObj, opt, oIdx);
+          choicesListHTML += `<li class="fc-all-above-item"><strong>${escapeHTML(label)}.</strong> ${escapeHTML(cleanText(opt.text))}</li>`;
+        }
+      });
+
+      const prefix = (correctOpt && correctOpt.label) ? `${correctOpt.label}. ` : '';
+      targetEl.innerHTML = `
+        <div style="font-size: 0.98rem; font-weight: 700; color: var(--primary); margin-bottom: 6px;">
+          ✓ ${escapeHTML(prefix + correctText)}
+        </div>
+        <ul class="fc-all-above-list">
+          ${choicesListHTML}
+        </ul>
+        ${tipHTML}
+      `;
+    } else {
+      const prefix = (questionObj.optionStyle === 'number' && correctOpt && correctOpt.label)
+        ? `${correctOpt.label}. `
+        : '';
+      if (tipHTML) {
+        targetEl.innerHTML = `<div>${escapeHTML(prefix + correctText)}</div>${tipHTML}`;
+      } else {
+        targetEl.textContent = prefix + correctText;
+      }
+    }
+    if (tipHTML && window.lucide) lucide.createIcons();
+  }
+
+  function attachHorizontalSwipe(el, onSwipeLeft, onSwipeRight) {
+    if (!el) return;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    el.addEventListener('touchstart', (e) => {
+      if (!e.touches || e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    el.addEventListener('touchend', (e) => {
+      if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) >= 55 && Math.abs(dy) < 42 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        el.dataset.swipedAt = String(Date.now());
+        if (dx < 0 && typeof onSwipeLeft === 'function') onSwipeLeft();
+        else if (dx > 0 && typeof onSwipeRight === 'function') onSwipeRight();
+      }
+    }, { passive: true });
+  }
+
   function getOptionLabel(question, opt, idx) {
     if (question && question.optionStyle === 'number') {
       return (opt && (opt.label || opt.origLabel)) ? String(opt.label || opt.origLabel) : String(idx + 1);
@@ -557,10 +686,9 @@
 
       if (isNumbered) {
         // Safe cleanup for numbered-option questions (NEVER strip letters like "hạng B", "C1", "Biển 1")
-        cleanQText = cleanQText
-          .replace(/^Câu\s*\d+\s*\*?\s*[\.\:\)]?\s*/i, '')
-          .replace(/\s+/g, ' ')
-          .trim();
+        cleanQText = cleanText(
+          cleanQText.replace(/^Câu\s*\d+\s*\*?\s*[\.\:\)]?\s*/i, '')
+        );
 
         let corrIdx = (typeof q.correctIndex === 'number' && q.correctIndex >= 0 && q.correctIndex < q.options.length)
           ? q.correctIndex
@@ -574,6 +702,7 @@
           images: Array.isArray(q.images) ? q.images : [],
           options: q.options.map((opt, oIdx) => ({
             ...opt,
+            text: cleanText(opt.text),
             label: opt.label || String(oIdx + 1),
             origLabel: opt.origLabel || String(oIdx + 1),
             isCorrect: oIdx === corrIdx
@@ -633,10 +762,11 @@
       }
 
       cleanQText = cleanQText.replace(/(?:Đáp\s*án|Answer|Key|Đáp\s*án\s*đúng)[:\s]*[A-F]/gi, '');
-      cleanQText = cleanQText.replace(/\s+/g, ' ').trim();
+      cleanQText = cleanText(cleanQText);
 
       const sanitizedOptions = q.options.map((opt, oIdx) => ({
         ...opt,
+        text: cleanText(opt.text),
         isCorrect: oIdx === corrIdx
       }));
 
@@ -698,7 +828,9 @@
     if (activeDeck) {
       activeDeck.masteredQuestionIds = APP_STATE.masteredQuestionIds;
       activeDeck.wrongQuestions = APP_STATE.wrongQuestions;
-      activeDeck.flashcardIndex = APP_STATE.flashcardIndex;
+      if (APP_STATE.activeFlashcardBank === APP_STATE.questionBank) {
+        activeDeck.flashcardIndex = APP_STATE.flashcardIndex;
+      }
       activeDeck.updatedAt = Date.now();
       dbPutDeck(activeDeck);
     }
@@ -985,6 +1117,21 @@
             DOM.btnStartWrong.style.display = 'none';
           }
         }
+
+        // Update Dedicated Critical Questions Study Strip
+        if (DOM.criticalStudyStrip) {
+          if (criticalSize > 0) {
+            const criticalMastered = APP_STATE.questionBank.filter(
+              q => q.isCritical && APP_STATE.masteredQuestionIds.includes(q.id)
+            ).length;
+            DOM.criticalStudyStrip.style.display = 'flex';
+            if (DOM.criticalTotalCount) DOM.criticalTotalCount.textContent = criticalSize;
+            if (DOM.criticalTotalCountSub) DOM.criticalTotalCountSub.textContent = criticalSize;
+            if (DOM.criticalMasteredCount) DOM.criticalMasteredCount.textContent = criticalMastered;
+          } else {
+            DOM.criticalStudyStrip.style.display = 'none';
+          }
+        }
       } else {
         DOM.bankInfoCard.style.display = 'none';
       }
@@ -1079,6 +1226,7 @@
         <div style="margin-top: 12px;">
           ${optionsHTML}
         </div>
+        ${buildExplanationHTML(q, true)}
       `;
 
       container.appendChild(card);
@@ -1163,6 +1311,43 @@
 
     const catNames = Object.keys(catMap);
     if (DOM.categoriesCountBtn) DOM.categoriesCountBtn.textContent = `${catNames.length} Phần`;
+
+    // Pinned Special Card for All Critical Questions (Câu điểm liệt) when present
+    const criticalQuestions = APP_STATE.questionBank.filter(q => q.isCritical);
+    if (criticalQuestions.length > 0) {
+      const critTotal = criticalQuestions.length;
+      const critMastered = criticalQuestions.filter(q => APP_STATE.masteredQuestionIds.includes(q.id)).length;
+      const critPct = Math.round((critMastered / critTotal) * 100);
+
+      const critCard = document.createElement('div');
+      critCard.className = 'category-card category-card-critical';
+      critCard.innerHTML = `
+        <div>
+          <div class="category-meta">
+            <span class="critical-badge">BẮT BUỘC ĐÚNG 100%</span>
+            <span><strong style="color: var(--text-main);">${critMastered}</strong> / ${critTotal} câu</span>
+          </div>
+          <h3 class="category-title">Tất cả câu điểm liệt (${critTotal} câu)</h3>
+          <div class="category-progress-bar">
+            <div class="category-progress-fill" style="width: ${critPct}%;"></div>
+          </div>
+        </div>
+        <div class="category-actions">
+          <button class="btn btn-danger btn-start-critical-cat-quiz">
+            <i data-lucide="shield-alert"></i> Trắc nghiệm (${critTotal})
+          </button>
+          <button class="btn btn-secondary btn-start-critical-cat-fc">
+            <i data-lucide="layers"></i> Flashcard (${critTotal})
+          </button>
+        </div>
+      `;
+      grid.appendChild(critCard);
+
+      const critQuizBtn = critCard.querySelector('.btn-start-critical-cat-quiz');
+      const critFcBtn = critCard.querySelector('.btn-start-critical-cat-fc');
+      if (critQuizBtn) critQuizBtn.addEventListener('click', () => startQuizSession('CRITICAL_ALL'));
+      if (critFcBtn) critFcBtn.addEventListener('click', () => startFlashcardSession('__CRITICAL__'));
+    }
 
     catNames.forEach((catName, idx) => {
       const questionsInCat = catMap[catName];
@@ -1336,6 +1521,12 @@
           continue;
         }
 
+        // Skip document front-matter / editorial author lists before real questions begin
+        if (questions.length === 0 && QP.isFrontMatterNoise && QP.isFrontMatterNoise(streamItems[i].text)) {
+          i++;
+          continue;
+        }
+
         const qParagraphs = [];
         const qImages = [];
         let targetAns = null;
@@ -1476,7 +1667,7 @@
             cleanQ = cleanQ.replace(ansRegex3, '$1 $2');
           }
           cleanQ = cleanQ.replace(/(?:Đáp\s*án|Answer|Key|Đáp\s*án\s*đúng)[:\s]*[A-F]/gi, '');
-          cleanQ = cleanQ.replace(/\s+/g, ' ').trim();
+          cleanQ = cleanText(cleanQ);
 
           questions.push({
             id: 'q_' + (questions.length + 1) + '_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
@@ -1488,7 +1679,7 @@
             options: opts.map((o, idx) => ({
               label: o.label,
               origLabel: o.origLabel,
-              text: o.text,
+              text: cleanText(o.text),
               isCorrect: idx === corrIdx
             })),
             correctIndex: corrIdx
@@ -1726,7 +1917,8 @@
       const filteredLines = lines.filter(l =>
         !/CHUẨN NHUNG HOÀNG/i.test(l) &&
         !/quizlet\.com/i.test(l) &&
-        !/^\d+\s*\/\s*\d+$/.test(l)
+        !/^\d+\s*\/\s*\d+$/.test(l) &&
+        !(QP.isFrontMatterNoise && QP.isFrontMatterNoise(l))
       );
 
       // Check if numbered-option text format
@@ -1895,7 +2087,7 @@
               cleanQ = cleanQ.replace(ansRegex3, '$1 $2');
             }
             cleanQ = cleanQ.replace(/(?:Đáp\s*án|Answer|Key|Đáp\s*án\s*đúng)[:\s]*[A-F]/gi, '');
-            cleanQ = cleanQ.replace(/\s+/g, ' ').trim();
+            cleanQ = cleanText(cleanQ);
 
             if (corrIdx === -1) corrIdx = 0;
 
@@ -1908,7 +2100,7 @@
               images: [],
               options: opts.map((o, idx) => ({
                 label: o.label,
-                text: o.text.replace(/\s+/g, ' ').trim(),
+                text: cleanText(o.text),
                 isCorrect: (idx === corrIdx)
               })),
               correctIndex: corrIdx
@@ -2073,6 +2265,19 @@
         showToast('Không đủ câu hỏi để tạo đề thi C1!', 'alert-circle');
         return;
       }
+    } else if (mode === 'CRITICAL_ALL') {
+      if (APP_STATE.questionBank.length === 0) {
+        showToast('Vui lòng nạp bộ câu hỏi trước!', 'alert-circle');
+        return;
+      }
+      sourcePool = APP_STATE.questionBank
+        .filter(q => q.isCritical)
+        .sort((a, b) => (a.originalNum || 0) - (b.originalNum || 0));
+      if (sourcePool.length === 0) {
+        showToast('Bộ đề hiện tại không có câu điểm liệt nào!', 'alert-circle');
+        return;
+      }
+      sessionQuestions = sourcePool;
     } else if (mode === 'EXAM_60') {
       if (APP_STATE.questionBank.length === 0) {
         showToast('Vui lòng nạp file câu hỏi trước!', 'alert-circle');
@@ -2140,6 +2345,8 @@
       if (mode === 'EXAM_C1') {
         const critCnt = processedQuestions.filter(q => q.isCritical).length;
         DOM.quizModeLabel.textContent = `🚗 Sát Hạch Hạng C1 (${processedQuestions.length} câu${critCnt > 0 ? ' • Có điểm liệt' : ''})`;
+      } else if (mode === 'CRITICAL_ALL') {
+        DOM.quizModeLabel.textContent = `⚠️ Tất cả câu điểm liệt (${sessionQuestions.length} câu)`;
       } else if (mode === 'EXAM_60') {
         DOM.quizModeLabel.textContent = `🏆 Đề Thi Thử Ngẫu Nhiên (${sessionQuestions.length} câu)`;
       } else if (mode === 'CATEGORY') {
@@ -2160,6 +2367,8 @@
     if (mode === 'EXAM_C1') {
       startC1ExamTimer();
       showToast('Bắt đầu làm đề thi hạng C1: 35 câu • 22 phút • Đạt ≥ 32/35 và không sai câu điểm liệt!', 'car');
+    } else if (mode === 'CRITICAL_ALL') {
+      showToast(`Bắt đầu ôn toàn bộ ${processedQuestions.length} câu điểm liệt!`, 'shield-alert');
     }
   }
 
@@ -2227,6 +2436,10 @@
     if (DOM.feedbackMsg) {
       DOM.feedbackMsg.className = 'feedback-msg';
       DOM.feedbackMsg.innerHTML = '';
+    }
+    if (DOM.explanationBox) {
+      DOM.explanationBox.style.display = 'none';
+      DOM.explanationBox.innerHTML = '';
     }
 
     if (DOM.btnNextQ) DOM.btnNextQ.disabled = true;
@@ -2301,6 +2514,9 @@
       removeMasteredQuestion(currentQ.id);
       addWrongQuestion(currentQ);
     }
+
+    // Show speed tip / explanation immediately on both correct and incorrect answers!
+    renderExplanationInto(DOM.explanationBox, currentQ);
 
     if (window.lucide) lucide.createIcons();
 
@@ -2463,6 +2679,28 @@
 
       if (DOM.btnSummaryNewC1) DOM.btnSummaryNewC1.style.display = 'inline-flex';
       if (DOM.btnSummaryRestart) DOM.btnSummaryRestart.style.display = 'none';
+    } else if (session.mode === 'CRITICAL_ALL') {
+      const allPassed = wrong === 0 && total > 0;
+      if (DOM.summaryTitle) DOM.summaryTitle.textContent = 'Kết Quả Ôn Tập Câu Điểm Liệt';
+      if (DOM.summarySub) DOM.summarySub.textContent = `Bạn đã hoàn thành toàn bộ ${total} câu điểm liệt trong bộ đề.`;
+      if (DOM.c1VerdictBanner) {
+        DOM.c1VerdictBanner.style.display = 'block';
+        DOM.c1VerdictBanner.className = `c1-verdict-banner ${allPassed ? 'pass' : 'fail'}`;
+        if (allPassed) {
+          DOM.c1VerdictBanner.innerHTML = `
+            <div class="c1-verdict-title">✓ XUẤT SẮC! ĐÚNG 100% CÂU ĐIỂM LIỆT</div>
+            <div class="c1-verdict-desc">Bạn đã trả lời đúng toàn bộ ${correct}/${total} câu điểm liệt mà không sai câu nào.</div>
+          `;
+        } else {
+          DOM.c1VerdictBanner.innerHTML = `
+            <div class="c1-verdict-title">CÒN ${wrong} CÂU ĐIỂM LIỆT CẦN ÔN LẠI</div>
+            <div class="c1-verdict-desc">Các câu trả lời sai đã được lưu vào mục "Cần ôn lại" — hãy bấm ôn kỹ để tránh mất điểm liệt khi thi thật.</div>
+          `;
+        }
+      }
+      if (DOM.c1ExtraStats) DOM.c1ExtraStats.style.display = 'none';
+      if (DOM.btnSummaryNewC1) DOM.btnSummaryNewC1.style.display = 'none';
+      if (DOM.btnSummaryRestart) DOM.btnSummaryRestart.style.display = 'inline-flex';
     } else {
       if (DOM.summaryTitle) DOM.summaryTitle.textContent = 'Kết Quả Phiên Học';
       if (DOM.summarySub) DOM.summarySub.textContent = 'Bạn đã hoàn thành phiên luyện tập trắc nghiệm!';
@@ -2570,14 +2808,14 @@
 
         if (isSelected) {
           if (isCorrectOpt) {
-            rowStyle = 'background: var(--success-bg); border-color: var(--success); color: #065f46; font-weight: 700;';
-            badgeHTML = '<strong style="color: var(--success); margin-left: 8px;">[ĐÁP ÁN BẠN CHỌN - CHÍNH XÁC 🎉]</strong>';
+            rowStyle = 'background: var(--success-bg); border-color: var(--success); color: var(--success); font-weight: 700;';
+            badgeHTML = '<strong style="color: var(--success); margin-left: 8px;">[ĐÁP ÁN BẠN CHỌN - CHÍNH XÁC]</strong>';
           } else {
-            rowStyle = 'background: var(--danger-bg); border-color: var(--danger); color: #991b1b; font-weight: 700;';
-            badgeHTML = '<strong style="color: var(--danger); margin-left: 8px;">[ĐÁP ÁN BẠN CHỌN - SAI ❌]</strong>';
+            rowStyle = 'background: var(--danger-bg); border-color: var(--danger); color: var(--danger); font-weight: 700;';
+            badgeHTML = '<strong style="color: var(--danger); margin-left: 8px;">[ĐÁP ÁN BẠN CHỌN - SAI]</strong>';
           }
         } else if (isCorrectOpt) {
-          rowStyle = 'background: rgba(16, 185, 129, 0.12); border-color: var(--success-border); color: #065f46; font-weight: 700;';
+          rowStyle = 'background: var(--success-bg); border-color: var(--success-border); color: var(--success); font-weight: 700;';
           badgeHTML = '<strong style="color: var(--success); margin-left: 8px;">[ĐÁP ÁN ĐÚNG]</strong>';
         }
 
@@ -2614,6 +2852,7 @@
         <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px;">
           ${optionsHTML}
         </div>
+        ${buildExplanationHTML(q, true)}
       `;
 
       listContainer.appendChild(card);
@@ -2685,12 +2924,13 @@
     showView(DOM.viewWrong);
   }
 
-  function openDetailAnswersView() {
+  function openDetailAnswersView(initialFilter = 'all') {
+    const safeFilter = ['all', 'unlearned', 'mastered', 'critical'].includes(initialFilter) ? initialFilter : 'all';
     if (DOM.detailSearchInput) DOM.detailSearchInput.value = '';
     document.querySelectorAll('.filter-pill').forEach(p => {
-      p.classList.toggle('active', p.getAttribute('data-filter') === 'all');
+      p.classList.toggle('active', p.getAttribute('data-filter') === safeFilter);
     });
-    renderDetailQuestions('', 'all', true);
+    renderDetailQuestions('', safeFilter, true);
     showView(DOM.viewDetail);
   }
 
@@ -2704,14 +2944,27 @@
       return;
     }
 
-    if (typeof targetCategory === 'string' && targetCategory) {
+    if (targetCategory === '__CRITICAL__') {
+      const critBank = APP_STATE.questionBank
+        .filter(q => q.isCritical)
+        .sort((a, b) => (a.originalNum || 0) - (b.originalNum || 0));
+      if (critBank.length === 0) {
+        showToast('Bộ đề hiện tại không có câu điểm liệt nào!', 'alert-circle');
+        return;
+      }
+      APP_STATE.activeFlashcardBank = critBank;
+      APP_STATE.flashcardIndex = 0;
+      if (DOM.fcModeTag) DOM.fcModeTag.textContent = `Flashcard · Câu điểm liệt (${critBank.length} thẻ)`;
+    } else if (typeof targetCategory === 'string' && targetCategory) {
       APP_STATE.activeFlashcardBank = APP_STATE.questionBank.filter(q => q.category === targetCategory);
       APP_STATE.flashcardIndex = 0;
+      if (DOM.fcModeTag) DOM.fcModeTag.textContent = `Flashcard · ${targetCategory.slice(0, 32)}`;
     } else {
       APP_STATE.activeFlashcardBank = APP_STATE.questionBank;
       if (APP_STATE.flashcardIndex >= APP_STATE.activeFlashcardBank.length || APP_STATE.flashcardIndex < 0) {
         APP_STATE.flashcardIndex = 0;
       }
+      if (DOM.fcModeTag) DOM.fcModeTag.textContent = 'Chế độ Flashcard';
     }
 
     showView(DOM.viewFlashcard);
@@ -2731,41 +2984,16 @@
 
     if (DOM.flashcardCard) DOM.flashcardCard.classList.remove('flipped');
     if (DOM.fcCriticalBadge) DOM.fcCriticalBadge.style.display = currentQ.isCritical ? 'inline-flex' : 'none';
+    const cardLabel = currentQ.originalNum ? `Câu #${currentQ.originalNum}` : `#${String(idx + 1).padStart(2, '0')}`;
+    if (DOM.fcCardNum) DOM.fcCardNum.textContent = cardLabel;
+    if (DOM.fcCardNumBack) DOM.fcCardNumBack.textContent = cardLabel;
     if (DOM.fcFrontText) DOM.fcFrontText.textContent = currentQ.questionText;
 
     // Render images on front of flashcard!
     renderImagesInto(DOM.fcFrontImages, currentQ.images || []);
 
     if (DOM.fcBackText) {
-      const correctOpt = currentQ.options.find(o => o.isCorrect) || currentQ.options[0];
-      const correctText = correctOpt ? correctOpt.text : 'N/A';
-
-      const allAbovePattern = /(ba nhận định|cả hai ý|cả 2 ý|cả ba ý|cả 3 ý|tất cả|ba phương án|ý 1 và ý|ý 2 và ý)/i;
-      const isAllAbove = allAbovePattern.test(correctText);
-
-      if (isAllAbove && currentQ.options.length > 1) {
-        let choicesListHTML = '';
-        currentQ.options.forEach((opt, oIdx) => {
-          if (opt !== correctOpt) {
-            const label = getOptionLabel(currentQ, opt, oIdx);
-            choicesListHTML += `<li class="fc-all-above-item"><strong>• ${escapeHTML(label)}.</strong> ${escapeHTML(opt.text)}</li>`;
-          }
-        });
-
-        DOM.fcBackText.innerHTML = `
-          <div style="font-size: 1.02rem; font-weight: 700; color: #065f46; margin-bottom: 6px;">
-            ✓ Đáp án đúng: ${escapeHTML(correctOpt && correctOpt.label ? correctOpt.label + '. ' : '')}${escapeHTML(correctText)}
-          </div>
-          <ul class="fc-all-above-list">
-            ${choicesListHTML}
-          </ul>
-        `;
-      } else {
-        const prefix = (currentQ.optionStyle === 'number' && correctOpt && correctOpt.label)
-          ? `${correctOpt.label}. `
-          : '';
-        DOM.fcBackText.textContent = prefix + correctText;
-      }
+      renderAnswerBreakdown(DOM.fcBackText, currentQ, 'N/A');
     }
 
     const percent = Math.round(((idx + 1) / total) * 100);
@@ -2916,6 +3144,9 @@
 
     // Bank Action Buttons
     if (DOM.btnStartExamC1) DOM.btnStartExamC1.addEventListener('click', () => startQuizSession('EXAM_C1'));
+    if (DOM.btnStartCriticalQuiz) DOM.btnStartCriticalQuiz.addEventListener('click', () => startQuizSession('CRITICAL_ALL'));
+    if (DOM.btnStartCriticalFc) DOM.btnStartCriticalFc.addEventListener('click', () => startFlashcardSession('__CRITICAL__'));
+    if (DOM.btnViewCriticalList) DOM.btnViewCriticalList.addEventListener('click', () => openDetailAnswersView('critical'));
     if (DOM.btnStartExam60) DOM.btnStartExam60.addEventListener('click', () => startQuizSession('EXAM_60'));
     if (DOM.btnOpenCategories) DOM.btnOpenCategories.addEventListener('click', openCategoriesView);
     if (DOM.btnCategoriesQuit) DOM.btnCategoriesQuit.addEventListener('click', () => showView(DOM.viewUpload));
@@ -2939,7 +3170,14 @@
 
     // Flashcard View Controls
     if (DOM.btnFcQuit) DOM.btnFcQuit.addEventListener('click', () => showView(DOM.viewUpload));
-    if (DOM.flashcardCard) DOM.flashcardCard.addEventListener('click', flipFlashcard);
+    if (DOM.flashcardCard) {
+      DOM.flashcardCard.addEventListener('click', () => {
+        const swipedAt = parseInt(DOM.flashcardCard.dataset.swipedAt || '0', 10);
+        if (Date.now() - swipedAt < 320) return;
+        flipFlashcard();
+      });
+      attachHorizontalSwipe(DOM.flashcardCard, nextFlashcard, prevFlashcard);
+    }
     if (DOM.btnFcPrev) DOM.btnFcPrev.addEventListener('click', prevFlashcard);
     if (DOM.btnFcNext) DOM.btnFcNext.addEventListener('click', nextFlashcard);
     if (DOM.btnFcFlip) DOM.btnFcFlip.addEventListener('click', flipFlashcard);
@@ -3068,7 +3306,12 @@
     if (DOM.btnSummaryNewC1) DOM.btnSummaryNewC1.addEventListener('click', () => startQuizSession('EXAM_C1'));
     if (DOM.btnSummaryRepeatSame) DOM.btnSummaryRepeatSame.addEventListener('click', repeatCurrentSession);
     if (DOM.btnSummaryReviewSession) DOM.btnSummaryReviewSession.addEventListener('click', renderSessionReview);
-    if (DOM.btnSummaryRestart) DOM.btnSummaryRestart.addEventListener('click', () => startQuizSession('UNLEARNED_ONLY'));
+    if (DOM.btnSummaryRestart) {
+      DOM.btnSummaryRestart.addEventListener('click', () => {
+        const nextMode = APP_STATE.currentSession.mode === 'CRITICAL_ALL' ? 'CRITICAL_ALL' : 'UNLEARNED_ONLY';
+        startQuizSession(nextMode);
+      });
+    }
     if (DOM.btnSummaryWrong) DOM.btnSummaryWrong.addEventListener('click', () => startQuizSession('WRONG_ONLY'));
 
     // Wrong Answers View Controls
@@ -3121,19 +3364,27 @@
     cards: LANDING_DEMO_CARDS,
     sourceLabel: 'Thẻ mẫu · Phương pháp học & Ôn thi',
     index: 0,
+    lastDeckId: null,
     ratings: {} // cardIndex -> 'forgot' | 'vague' | 'known'
   };
 
   function syncLandingDeckFromActive() {
     const bank = APP_STATE.questionBank || [];
+    const deckChanged = LANDING_STATE.lastDeckId !== APP_STATE.activeDeckId;
+    LANDING_STATE.lastDeckId = APP_STATE.activeDeckId;
+
     if (bank.length > 0) {
       const previewSlice = bank.slice(0, Math.min(8, bank.length)).map(q => {
         const correctOpt = q.options.find(o => o.isCorrect) || q.options[0];
         const prefix = (q.optionStyle === 'number' && correctOpt && correctOpt.label) ? `${correctOpt.label}. ` : '';
         return {
-          tag: q.isCritical ? 'CÂU ĐIỂM LIỆT' : (q.category ? q.category.slice(0, 32) : 'THẺ ÔN TẬP'),
+          tag: q.category ? q.category.slice(0, 32) : 'THẺ ÔN TẬP',
           front: q.questionText,
-          back: correctOpt ? (prefix + correctOpt.text) : 'N/A'
+          back: correctOpt ? (prefix + correctOpt.text) : 'N/A',
+          images: Array.isArray(q.images) ? q.images : [],
+          isCritical: Boolean(q.isCritical),
+          originalNum: q.originalNum || null,
+          questionRef: q
         };
       });
       LANDING_STATE.cards = previewSlice;
@@ -3142,10 +3393,10 @@
       LANDING_STATE.cards = LANDING_DEMO_CARDS;
       LANDING_STATE.sourceLabel = 'Thẻ mẫu · Phương pháp học & Ôn thi';
     }
-    if (LANDING_STATE.index >= LANDING_STATE.cards.length) {
+    if (deckChanged || LANDING_STATE.index >= LANDING_STATE.cards.length) {
       LANDING_STATE.index = 0;
+      LANDING_STATE.ratings = {};
     }
-    LANDING_STATE.ratings = {};
     renderLandingCard(false);
   }
 
@@ -3167,15 +3418,17 @@
       cardEl.classList.add('switching');
     }
 
-    const numStr = `#${String(idx + 1).padStart(2, '0')}`;
+    const numStr = card.originalNum ? `Câu #${card.originalNum}` : `#${String(idx + 1).padStart(2, '0')}`;
     const counterStr = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
 
     const sourceEl = document.getElementById('landing-fc-source');
     const counterEl = document.getElementById('landing-fc-counter');
     const tagEl = document.getElementById('landing-fc-tag');
+    const critEl = document.getElementById('landing-fc-critical');
     const numEl = document.getElementById('landing-fc-num');
     const numBackEl = document.getElementById('landing-fc-num-back');
     const frontEl = document.getElementById('landing-fc-front');
+    const imagesEl = document.getElementById('landing-fc-images');
     const backEl = document.getElementById('landing-fc-back');
     const statusEl = document.getElementById('landing-fc-status');
     const progressFill = document.getElementById('landing-fc-progress-fill');
@@ -3183,10 +3436,18 @@
     if (sourceEl) sourceEl.textContent = LANDING_STATE.sourceLabel;
     if (counterEl) counterEl.textContent = counterStr;
     if (tagEl) tagEl.textContent = card.tag || 'MẶT TRƯỚC';
+    if (critEl) critEl.style.display = card.isCritical ? 'inline-flex' : 'none';
     if (numEl) numEl.textContent = numStr;
     if (numBackEl) numBackEl.textContent = numStr;
     if (frontEl) frontEl.textContent = card.front;
-    if (backEl) backEl.textContent = card.back;
+    renderImagesInto(imagesEl, card.images || []);
+    if (backEl) {
+      if (card.questionRef) {
+        renderAnswerBreakdown(backEl, card.questionRef, card.back);
+      } else {
+        backEl.textContent = card.back;
+      }
+    }
 
     const existingRating = LANDING_STATE.ratings[idx];
     const ratingMessages = {
@@ -3249,7 +3510,14 @@
     const heroStudyBtn = document.getElementById('btn-hero-study-now');
     const heroUploadBtn = document.getElementById('btn-hero-upload-jump');
 
-    if (cardEl) cardEl.addEventListener('click', flipLandingCard);
+    if (cardEl) {
+      cardEl.addEventListener('click', () => {
+        const swipedAt = parseInt(cardEl.dataset.swipedAt || '0', 10);
+        if (Date.now() - swipedAt < 320) return;
+        flipLandingCard();
+      });
+      attachHorizontalSwipe(cardEl, () => stepLandingCard(1), () => stepLandingCard(-1));
+    }
     if (prevBtn) prevBtn.addEventListener('click', () => stepLandingCard(-1));
     if (nextBtn) nextBtn.addEventListener('click', () => stepLandingCard(1));
     if (rateForgot) rateForgot.addEventListener('click', () => rateLandingCard('forgot'));
@@ -3362,9 +3630,12 @@
     window.QuizApp = {
       removeWrong: removeWrongQuestion,
       openDetail: openDetailAnswersView,
+      openCriticalDetail: () => openDetailAnswersView('critical'),
       startAll: () => startQuizSession('NORMAL'),
       startUnlearned: () => startQuizSession('UNLEARNED_ONLY'),
       startExamC1: () => startQuizSession('EXAM_C1'),
+      startCriticalQuiz: () => startQuizSession('CRITICAL_ALL'),
+      startCriticalFlashcard: () => startFlashcardSession('__CRITICAL__'),
       startFlashcard: startFlashcardSession,
       flipFlashcard: flipFlashcard,
       nextFlashcard: nextFlashcard,
