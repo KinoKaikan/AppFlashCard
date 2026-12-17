@@ -36,6 +36,60 @@
     { min: 486, max: 600, name: 'CHƯƠNG VI. GIẢI THẾ SA HÌNH VÀ KỸ NĂNG XỬ LÝ TÌNH HUỐNG GIAO THÔNG', c1Quota: 10 }
   ];
 
+  // Official 250-question bank chapter layout (Cục CSGT 2025: Hạng A1, A — 5 chapters, no Ch.IV)
+  const MOTO_250_CHAPTER_RANGES = [
+    { min: 1, max: 100, name: 'CHƯƠNG I. QUY ĐỊNH CHUNG VÀ QUY TẮC GIAO THÔNG ĐƯỜNG BỘ' },
+    { min: 101, max: 110, name: 'CHƯƠNG II. VĂN HÓA GIAO THÔNG VÀ ĐẠO ĐỨC NGƯỜI LÁI XE' },
+    { min: 111, max: 125, name: 'CHƯƠNG III. KỸ THUẬT LÁI XE' },
+    null,
+    { min: 126, max: 215, name: 'CHƯƠNG V. BÁO HIỆU ĐƯỜNG BỘ' },
+    { min: 216, max: 250, name: 'CHƯƠNG VI. GIẢI THẾ SA HÌNH VÀ KỸ NĂNG XỬ LÝ TÌNH HUỐNG GIAO THÔNG' }
+  ];
+
+  // Official 300-question bank chapter layout (Cục CSGT 2025: Hạng B1 — mô tô 3 bánh, no Ch.IV)
+  const MOTO_300_CHAPTER_RANGES = [
+    { min: 1, max: 115, name: 'CHƯƠNG I. QUY ĐỊNH CHUNG VÀ QUY TẮC GIAO THÔNG ĐƯỜNG BỘ' },
+    { min: 116, max: 128, name: 'CHƯƠNG II. VĂN HÓA GIAO THÔNG VÀ ĐẠO ĐỨC NGƯỜI LÁI XE' },
+    { min: 129, max: 148, name: 'CHƯƠNG III. KỸ THUẬT LÁI XE' },
+    null,
+    { min: 149, max: 245, name: 'CHƯƠNG V. BÁO HIỆU ĐƯỜNG BỘ' },
+    { min: 246, max: 300, name: 'CHƯƠNG VI. GIẢI THẾ SA HÌNH VÀ KỸ NĂNG XỬ LÝ TÌNH HUỐNG GIAO THÔNG' }
+  ];
+
+  /**
+   * Official Cục CSGT (Bộ Công An) 2025 question bank groupings.
+   * Only license classes that share the exact same official question bank are shown together:
+   *  - 250-question bank: A1, A
+   *  - 300-question bank: B1 (mô tô 3 bánh)
+   *  - 600-question bank: B, C1, C, D1/D2/D, BE–DE
+   */
+  const DRIVING_BANK_GROUPS = {
+    MOTO_250: {
+      code: 'MOTO_250',
+      label: 'Bộ 250 câu sát hạch mô tô (Hạng A1, A)',
+      eligibleClasses: ['A1', 'A'],
+      defaultClass: 'A1',
+      chapterRanges: MOTO_250_CHAPTER_RANGES,
+      note: 'Bộ 250 câu chỉ dùng chung cho Hạng A1 và Hạng A. Để học/thi Hạng B1 hãy nạp đúng file bộ 300 câu; các hạng ô tô (B, C1, C, D, BE–DE) hãy nạp đúng file bộ 600 câu.'
+    },
+    MOTO_300: {
+      code: 'MOTO_300',
+      label: 'Bộ 300 câu sát hạch mô tô 3 bánh (Hạng B1)',
+      eligibleClasses: ['B1'],
+      defaultClass: 'B1',
+      chapterRanges: MOTO_300_CHAPTER_RANGES,
+      note: 'Bộ 300 câu dành riêng cho Hạng B1 (mô tô 3 bánh). Để học/thi Hạng A1, A hãy nạp đúng file bộ 250 câu; các hạng ô tô (B, C1, C, D, BE–DE) hãy nạp đúng file bộ 600 câu.'
+    },
+    CAR_600: {
+      code: 'CAR_600',
+      label: 'Bộ 600 câu sát hạch ô tô (Hạng B, C1, C, D1/D2/D, BE–DE)',
+      eligibleClasses: ['B', 'C1', 'C', 'D', 'E'],
+      defaultClass: 'C1',
+      chapterRanges: DRIVING_CHAPTER_RANGES,
+      note: 'Bộ 600 câu chỉ dùng chung cho các hạng ô tô (B, C1, C, D1/D2/D, BE–DE). Để học/thi Hạng A1, A vui lòng nạp đúng file bộ 250 câu; Hạng B1 vui lòng nạp đúng file bộ 300 câu.'
+    }
+  };
+
   const C1_EXAM_CONFIG = {
     TOTAL_QUESTIONS: 35,
     PASS_SCORE: 32,
@@ -55,99 +109,107 @@
       code: 'A1',
       label: 'Hạng A1',
       group: 'moto',
+      bankGroup: 'MOTO_250',
       vehicleDesc: 'Mô tô 2 bánh ≤ 125 cm³ (hoặc điện ≤ 11 kW)',
       totalQuestions: 25,
       passScore: 21,
       durationMinutes: 19,
       durationSeconds: 19 * 60,
       chapterQuotas: [8, 1, 1, 0, 8, 6],
-      bankHint: 'Bộ 250 câu (hoặc lọc từ 600 câu, không gồm Chương IV cấu tạo ô tô)'
+      bankHint: 'Bộ 250 câu riêng (Cục CSGT 2025) · Đề xếp Chương I → VI'
     },
     A: {
       code: 'A',
       label: 'Hạng A',
       group: 'moto',
+      bankGroup: 'MOTO_250',
       vehicleDesc: 'Mô tô 2 bánh > 125 cm³ (và các xe hạng A1)',
       totalQuestions: 25,
       passScore: 23,
       durationMinutes: 19,
       durationSeconds: 19 * 60,
       chapterQuotas: [8, 1, 1, 0, 8, 6],
-      bankHint: 'Bộ 250 câu (hoặc lọc từ 600 câu, không gồm Chương IV cấu tạo ô tô)'
+      bankHint: 'Bộ 250 câu riêng (Cục CSGT 2025) · Đề xếp Chương I → VI'
     },
     B1: {
       code: 'B1',
       label: 'Hạng B1',
       group: 'moto',
+      bankGroup: 'MOTO_300',
       vehicleDesc: 'Mô tô 3 bánh và các loại xe hạng A1',
       totalQuestions: 25,
       passScore: 23,
       durationMinutes: 19,
       durationSeconds: 19 * 60,
       chapterQuotas: [8, 1, 1, 0, 8, 6],
-      bankHint: 'Bộ 300 câu (hoặc lọc từ 600 câu, không gồm Chương IV cấu tạo ô tô)'
+      bankHint: 'Bộ 300 câu riêng (Cục CSGT 2025) · Đề xếp Chương I → VI'
     },
     B: {
       code: 'B',
       label: 'Hạng B',
       group: 'car',
+      bankGroup: 'CAR_600',
       vehicleDesc: 'Ô tô chở người ≤ 8 chỗ (không kể lái), tải ≤ 3,5 tấn',
       totalQuestions: 30,
       passScore: 27,
       durationMinutes: 20,
       durationSeconds: 20 * 60,
       chapterQuotas: [8, 1, 1, 1, 9, 9],
-      bankHint: 'Trọn bộ 600 câu · Gộp từ hạng B1 số tự động & B2 cũ'
+      bankHint: 'Bộ 600 câu ô tô · Xếp Chương I → VI chuẩn máy sát hạch CSGT'
     },
     C1: {
       code: 'C1',
       label: 'Hạng C1',
       group: 'car',
+      bankGroup: 'CAR_600',
       vehicleDesc: 'Ô tô tải, chuyên dùng trên 3,5 đến 7,5 tấn',
       totalQuestions: 35,
       passScore: 32,
       durationMinutes: 22,
       durationSeconds: 22 * 60,
       chapterQuotas: [10, 1, 2, 1, 10, 10],
-      bankHint: 'Trọn bộ 600 câu · Chuẩn Thông tư 12/2025/TT-BCA'
+      bankHint: 'Bộ 600 câu ô tô · Xếp Chương I → VI chuẩn máy sát hạch CSGT'
     },
     C: {
       code: 'C',
       label: 'Hạng C',
       group: 'car',
+      bankGroup: 'CAR_600',
       vehicleDesc: 'Ô tô tải, chuyên dùng trên 7,5 tấn',
       totalQuestions: 40,
       passScore: 36,
       durationMinutes: 24,
       durationSeconds: 24 * 60,
       chapterQuotas: [10, 1, 2, 1, 14, 11],
-      bankHint: 'Trọn bộ 600 câu · Chuẩn Thông tư 12/2025/TT-BCA'
+      bankHint: 'Bộ 600 câu ô tô · Xếp Chương I → VI chuẩn máy sát hạch CSGT'
     },
     D: {
       code: 'D',
       label: 'Hạng D1, D2, D',
       shortLabel: 'Hạng D1/D2/D',
       group: 'heavy',
+      bankGroup: 'CAR_600',
       vehicleDesc: 'Ô tô chở người trên 8 chỗ (9–16, 17–29, >29 chỗ, giường nằm)',
       totalQuestions: 45,
       passScore: 41,
       durationMinutes: 26,
       durationSeconds: 26 * 60,
       chapterQuotas: [10, 1, 2, 1, 16, 14],
-      bankHint: 'Trọn bộ 600 câu · Chuẩn Thông tư 12/2025/TT-BCA'
+      bankHint: 'Bộ 600 câu ô tô · Xếp Chương I → VI chuẩn máy sát hạch CSGT'
     },
     E: {
       code: 'E',
       label: 'Hạng BE, C1E, CE, D1E, D2E, DE',
       shortLabel: 'Hạng BE–DE',
       group: 'heavy',
+      bankGroup: 'CAR_600',
       vehicleDesc: 'Kéo rơ moóc > 750 kg, sơ mi rơ moóc, xe khách nối toa',
       totalQuestions: 45,
       passScore: 41,
       durationMinutes: 26,
       durationSeconds: 26 * 60,
       chapterQuotas: [10, 1, 2, 1, 16, 14],
-      bankHint: 'Trọn bộ 600 câu · Chuẩn Thông tư 12/2025/TT-BCA'
+      bankHint: 'Bộ 600 câu ô tô · Xếp Chương I → VI chuẩn máy sát hạch CSGT'
     }
   };
 
@@ -161,20 +223,78 @@
     return LICENSE_EXAM_PROFILES.C1;
   }
 
-  function detectDefaultLicenseClass(questions, filename) {
+  /**
+   * Identifies which official CSGT question bank group an uploaded driving file belongs to:
+   *  - MOTO_250 (250-question bank -> A1, A only)
+   *  - MOTO_300 (300-question bank -> B1 only)
+   *  - CAR_600  (600-question bank -> B, C1, C, D1/D2/D, BE–DE only)
+   */
+  function detectDrivingBankGroup(questions, filename) {
+    const list = Array.isArray(questions) ? questions : [];
+    const len = list.length;
+    let maxNum = 0;
+    for (let i = 0; i < len; i++) {
+      const n = list[i] && typeof list[i].originalNum === 'number' ? list[i].originalNum : 0;
+      if (n > maxNum) maxNum = n;
+    }
     const name = String(filename || '');
-    if (/\b(?:BE|C1E|CE|D1E|D2E|DE)\b/i.test(name)) return 'E';
-    if (/\bD[12]\b|h[ạa]ng[\s_-]*D\b/i.test(name)) return 'D';
-    if (/\bC1\b/i.test(name)) return 'C1';
-    if (/h[ạa]ng[\s_-]*C\b|[\s_-]C[\s_.-]/i.test(name)) return 'C';
-    if (/\bB1\b/i.test(name)) return 'B1';
-    if (/\bB2\b|h[ạa]ng[\s_-]*B\b|[\s_-]B[\s_.-]/i.test(name)) return 'B';
-    if (/\bA1\b/i.test(name)) return 'A1';
-    if (/\bA2\b|h[ạa]ng[\s_-]*A\b/i.test(name)) return 'A';
-    const len = Array.isArray(questions) ? questions.length : 0;
-    if (len >= 180 && len <= 265) return 'A1';
-    if (len >= 280 && len <= 320) return 'B1';
-    return 'C1';
+
+    // 1. Definite 600-question car bank (by question count or question numbering > 360)
+    if (len >= 380 || maxNum > 360) {
+      return DRIVING_BANK_GROUPS.CAR_600;
+    }
+
+    // 2. Definite 300-question B1 bank (271..379 questions, unless filename explicitly marks 600/car)
+    if (len >= 271 && len <= 379) {
+      if (/\b600\b|\bC1\b|h[ạa]ng[\s_-]*[CD]\b|\b(?:BE|C1E|CE|DE)\b/i.test(name)) {
+        return DRIVING_BANK_GROUPS.CAR_600;
+      }
+      return DRIVING_BANK_GROUPS.MOTO_300;
+    }
+
+    // 3. Definite 250-question A1/A bank (160..270 questions — includes legacy 200-question A1 files)
+    if (len >= 160 && len <= 270) {
+      if (/\b300\b|\bB1\b/i.test(name)) {
+        return DRIVING_BANK_GROUPS.MOTO_300;
+      }
+      if (/\b600\b|\bC1\b|h[ạa]ng[\s_-]*[CD]\b|\b(?:BE|C1E|CE|DE)\b/i.test(name)) {
+        return DRIVING_BANK_GROUPS.CAR_600;
+      }
+      return DRIVING_BANK_GROUPS.MOTO_250;
+    }
+
+    // 4. Small / partial driving extract (< 160 questions and maxNum <= 360): infer from filename
+    if (/\b(?:250|200|A1|A2)\b|h[ạa]ng[\s_-]*A\b|m[oô][\s_-]*t[oô]|xe[\s_-]*m[aá]y/i.test(name)) {
+      return DRIVING_BANK_GROUPS.MOTO_250;
+    }
+    if (/\b(?:300|B1)\b/i.test(name)) {
+      return DRIVING_BANK_GROUPS.MOTO_300;
+    }
+    return DRIVING_BANK_GROUPS.CAR_600;
+  }
+
+  function getEligibleLicenseClasses(questions, filename) {
+    const group = detectDrivingBankGroup(questions, filename);
+    return group ? [...group.eligibleClasses] : [...DRIVING_BANK_GROUPS.CAR_600.eligibleClasses];
+  }
+
+  function detectDefaultLicenseClass(questions, filename) {
+    const group = detectDrivingBankGroup(questions, filename);
+    const eligible = group.eligibleClasses;
+    const name = String(filename || '');
+
+    let hinted = null;
+    if (/\b(?:BE|C1E|CE|D1E|D2E|DE)\b/i.test(name)) hinted = 'E';
+    else if (/\bD[12]\b|h[ạa]ng[\s_-]*D\b/i.test(name)) hinted = 'D';
+    else if (/\bC1\b/i.test(name)) hinted = 'C1';
+    else if (/h[ạa]ng[\s_-]*C\b|[\s_-]C[\s_.-]/i.test(name)) hinted = 'C';
+    else if (/\bB1\b/i.test(name)) hinted = 'B1';
+    else if (/\bB2\b|h[ạa]ng[\s_-]*B\b|[\s_-]B[\s_.-]/i.test(name)) hinted = 'B';
+    else if (/\bA1\b/i.test(name)) hinted = 'A1';
+    else if (/\bA2\b|h[ạa]ng[\s_-]*A\b/i.test(name)) hinted = 'A';
+
+    if (hinted && eligible.includes(hinted)) return hinted;
+    return group.defaultClass;
   }
 
   const VALID_HEADER_TITLES = new Set([
@@ -1225,24 +1345,49 @@
     return hits >= Math.min(10, Math.ceil(sample.length * 0.35));
   }
 
-  function getDrivingChapterForNum(num) {
-    for (let i = 0; i < DRIVING_CHAPTER_RANGES.length; i++) {
-      const r = DRIVING_CHAPTER_RANGES[i];
-      if (num >= r.min && num <= r.max) return r.name;
+  function getDrivingChapterForNum(num, chapterRanges = DRIVING_CHAPTER_RANGES) {
+    if (!Array.isArray(chapterRanges)) return null;
+    for (let i = 0; i < chapterRanges.length; i++) {
+      const r = chapterRanges[i];
+      if (r && num >= r.min && num <= r.max) return r.name;
     }
     return null;
+  }
+
+  function getQuestionChapterIndex(question, chapterRanges = DRIVING_CHAPTER_RANGES) {
+    if (!question) return 0;
+    // 1. Prefer category header classification when explicitly labeled with chapter / topic
+    const cat = normalizeText(question.category || '');
+    if (/chương\s+(?:vi|6)\b|giải\s+thế\s+sa\s+hình|sa\s+hình/i.test(cat)) return 5;
+    if (/chương\s+(?:v|5)\b|báo\s+hiệu\s+đường\s+bộ|biển\s+báo/i.test(cat)) return 4;
+    if (/chương\s+(?:iv|4)\b|cấu\s+tạo/i.test(cat)) return 3;
+    if (/chương\s+(?:iii|3)\b|kỹ\s+thuật\s+lái/i.test(cat)) return 2;
+    if (/chương\s+(?:ii|2)\b|văn\s+hóa|đạo\s+đức/i.test(cat)) return 1;
+    if (/chương\s+(?:i|1)\b|quy\s+định\s+chung|quy\s+tắc\s+giao\s+thông/i.test(cat)) return 0;
+
+    // 2. Fallback to question number range for the active bank group
+    if (typeof question.originalNum === 'number' && Array.isArray(chapterRanges)) {
+      for (let i = 0; i < chapterRanges.length; i++) {
+        const r = chapterRanges[i];
+        if (r && question.originalNum >= r.min && question.originalNum <= r.max) return i;
+      }
+    }
+    return 0;
   }
 
   function enrichDrivingMetadata(questions, filename) {
     if (!Array.isArray(questions) || questions.length === 0) return questions;
     const isDriving = isDrivingLicenseBank(questions, filename);
+    const bankGroup = isDriving ? detectDrivingBankGroup(questions, filename) : null;
+    const chapterRanges = bankGroup ? bankGroup.chapterRanges : DRIVING_CHAPTER_RANGES;
+    const use600CriticalTable = isDriving && bankGroup && bankGroup.code === 'CAR_600';
 
     return questions.map(q => {
       const explicitCrit = Boolean(q.isCritical) || /(?:điểm\s*liệt|\(\s*\*\s*\))/i.test(q.rawQText || '');
-      const officialCrit = isDriving && OFFICIAL_60_CRITICAL_NUMS.has(q.originalNum);
+      const officialCrit = use600CriticalTable && OFFICIAL_60_CRITICAL_NUMS.has(q.originalNum);
       let category = q.category;
       if (isDriving && (!category || !/^CHƯƠNG\s+[IVX\d]/i.test(category))) {
-        const autoCat = getDrivingChapterForNum(q.originalNum);
+        const autoCat = getDrivingChapterForNum(q.originalNum, chapterRanges);
         if (autoCat) category = autoCat;
       }
       return {
@@ -1278,30 +1423,30 @@
   }
 
   /**
-   * Builds a randomized 35-question C1 Driving License Exam.
-   * Follows official Bộ Công An C1 distribution (10 Ch.I + 1 Critical + 1 Ch.II + 2 Ch.III
-   * + 1 Ch.IV + 10 Ch.V + 10 Ch.VI = 35 questions) when the bank is the 600-question set,
-   * and gracefully adapts to smaller or custom banks while ensuring critical question inclusion.
-   */
-  /**
-   * Builds a randomized driving license mock exam matching official Thông tư 12/2025/TT-BCA
-   * structure for any Vietnam license class (A1, A, B1, B, C1, C, D1/D2/D, BE–DE).
+   * Builds a driving license mock exam strictly matching official Cục CSGT (Thông tư 12/2025/TT-BCA)
+   * computer exam software:
+   *  - Enforces official bank group compatibility (250 -> A1/A; 300 -> B1; 600 -> B/C1/C/D/BE-DE)
+   *  - Picks 1 random critical question + exact per-chapter non-critical quotas
+   *  - Arranges final exam questions strictly in CSGT chapter order (Ch.I -> Ch.II -> Ch.III -> Ch.IV -> Ch.V -> Ch.VI)
+   *    while shuffling randomly WITHIN each chapter so the critical question slot stays unpredictable.
    */
   function buildDrivingExamQuestions(bank, filename, licenseCode = 'C1') {
     if (!Array.isArray(bank) || bank.length === 0) return [];
 
-    const profile = getLicenseProfile(licenseCode);
     const enriched = enrichDrivingMetadata(bank, filename);
     const isDriving = isDrivingLicenseBank(enriched, filename);
+    const bankGroup = isDriving ? detectDrivingBankGroup(enriched, filename) : DRIVING_BANK_GROUPS.CAR_600;
+    const eligibleCodes = bankGroup.eligibleClasses;
+    const requestedProfile = getLicenseProfile(licenseCode);
+    const effectiveCode = (isDriving && !eligibleCodes.includes(requestedProfile.code))
+      ? detectDefaultLicenseClass(enriched, filename)
+      : requestedProfile.code;
+    const profile = getLicenseProfile(effectiveCode);
+    const chapterRanges = bankGroup.chapterRanges || DRIVING_CHAPTER_RANGES;
 
-    // For moto classes (A1, A, B1) drawn from the full 600-question bank, exclude car mechanics Ch IV (264..300)
-    const eligiblePool = (profile.group === 'moto' && isDriving && enriched.length >= 400)
-      ? enriched.filter(q => !(q.originalNum >= 264 && q.originalNum <= 300))
-      : enriched;
-
-    const targetCount = Math.min(profile.totalQuestions, eligiblePool.length);
-    const criticalPool = eligiblePool.filter(q => q.isCritical);
-    const normalPool = eligiblePool.filter(q => !q.isCritical);
+    const targetCount = Math.min(profile.totalQuestions, enriched.length);
+    const criticalPool = enriched.filter(q => q.isCritical);
+    const normalPool = enriched.filter(q => !q.isCritical);
 
     const selected = [];
     const usedIds = new Set();
@@ -1322,15 +1467,14 @@
       pickFrom(criticalPool, 1);
     }
 
-    // 2. Follow official chapter quotas when full 600-question driving bank structure is present
-    if (isDriving && enriched.length >= 200) {
-      for (let ci = 0; ci < DRIVING_CHAPTER_RANGES.length; ci++) {
-        const range = DRIVING_CHAPTER_RANGES[ci];
+    // 2. Follow official chapter quotas when full driving bank structure is present
+    if (isDriving && enriched.length >= 160) {
+      for (let ci = 0; ci < 6; ci++) {
         const quota = (profile.chapterQuotas && typeof profile.chapterQuotas[ci] === 'number')
           ? profile.chapterQuotas[ci]
-          : range.c1Quota;
+          : 0;
         if (quota <= 0) continue;
-        const bucket = normalPool.filter(q => q.originalNum >= range.min && q.originalNum <= range.max);
+        const bucket = normalPool.filter(q => getQuestionChapterIndex(q, chapterRanges) === ci);
         pickFrom(bucket, quota);
       }
     }
@@ -1340,10 +1484,26 @@
       pickFrom(normalPool, targetCount - selected.length);
     }
     if (selected.length < targetCount) {
-      pickFrom(eligiblePool, targetCount - selected.length);
+      pickFrom(enriched, targetCount - selected.length);
     }
 
-    // Randomize order so the critical question isn't in a predictable slot
+    // 4. Official CSGT computer exam order: sort by Chapter I -> VI,
+    //    shuffling randomly WITHIN each chapter so the critical question position is unpredictable.
+    if (isDriving) {
+      const chapterBuckets = [[], [], [], [], [], []];
+      selected.forEach(q => {
+        const ci = Math.max(0, Math.min(5, getQuestionChapterIndex(q, chapterRanges)));
+        chapterBuckets[ci].push(q);
+      });
+      const ordered = [];
+      for (let ci = 0; ci < chapterBuckets.length; ci++) {
+        if (chapterBuckets[ci].length > 0) {
+          shuffleArray(chapterBuckets[ci]).forEach(q => ordered.push(q));
+        }
+      }
+      return ordered;
+    }
+
     return shuffleArray(selected);
   }
 
@@ -2732,11 +2892,15 @@
   return {
     OFFICIAL_60_CRITICAL_NUMS,
     DRIVING_CHAPTER_RANGES,
+    DRIVING_BANK_GROUPS,
     C1_EXAM_CONFIG,
     LICENSE_EXAM_PROFILES,
     LICENSE_CLASS_ORDER,
     getLicenseProfile,
+    detectDrivingBankGroup,
+    getEligibleLicenseClasses,
     detectDefaultLicenseClass,
+    getQuestionChapterIndex,
     normalizeText,
     cleanDisplayText,
     isFrontMatterNoise,

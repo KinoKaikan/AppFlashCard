@@ -115,7 +115,9 @@
       activeLicenseMeta: document.getElementById('active-license-meta'),
       btnChangeLicenseClass: document.getElementById('btn-change-license-class'),
       licensePickerModal: document.getElementById('license-picker-modal'),
+      licenseModalSub: document.getElementById('license-modal-sub'),
       licenseOptionsGrid: document.getElementById('license-options-grid'),
+      licenseBankNote: document.getElementById('license-bank-note'),
       licenseSelectedSummary: document.getElementById('license-selected-summary'),
       btnCloseLicenseModal: document.getElementById('btn-close-license-modal'),
       btnCancelLicenseModal: document.getElementById('btn-cancel-license-modal'),
@@ -901,11 +903,18 @@
     APP_STATE.masteredQuestionIds = activeDeck.masteredQuestionIds || [];
     APP_STATE.flashcardIndex = activeDeck.flashcardIndex || 0;
     APP_STATE.studyOrderedIndex = activeDeck.studyOrderedIndex || 0;
-    APP_STATE.activeLicenseClass = activeDeck.licenseClass || (
-      QP.detectDefaultLicenseClass
-        ? QP.detectDefaultLicenseClass(activeDeck.questions, activeDeck.name)
-        : 'C1'
-    );
+    const detectedDefaultLic = QP.detectDefaultLicenseClass
+      ? QP.detectDefaultLicenseClass(activeDeck.questions, activeDeck.name)
+      : 'C1';
+    const eligibleLicList = (QP.isDrivingLicenseBank && QP.isDrivingLicenseBank(activeDeck.questions, activeDeck.name) && QP.getEligibleLicenseClasses)
+      ? QP.getEligibleLicenseClasses(activeDeck.questions, activeDeck.name)
+      : null;
+    if (activeDeck.licenseClass && (!eligibleLicList || eligibleLicList.includes(activeDeck.licenseClass))) {
+      APP_STATE.activeLicenseClass = activeDeck.licenseClass;
+    } else {
+      APP_STATE.activeLicenseClass = detectedDefaultLic;
+      if (eligibleLicList) activeDeck.licenseClass = detectedDefaultLic;
+    }
     APP_STATE.activeFlashcardBank = APP_STATE.questionBank;
 
     try {
@@ -1023,15 +1032,41 @@
     };
   }
 
+  function getCurrentDrivingBankGroup() {
+    const parser = window.QuizParser || QP;
+    if (parser.detectDrivingBankGroup) {
+      return parser.detectDrivingBankGroup(APP_STATE.questionBank, APP_STATE.bankFilename);
+    }
+    return null;
+  }
+
+  function getEligibleLicenseClassesForCurrentDeck() {
+    const parser = window.QuizParser || QP;
+    if (parser.getEligibleLicenseClasses) {
+      return parser.getEligibleLicenseClasses(APP_STATE.questionBank, APP_STATE.bankFilename);
+    }
+    return ['B', 'C1', 'C', 'D', 'E'];
+  }
+
   function renderLicensePickerOptions() {
     if (!DOM.licenseOptionsGrid) return;
     const parser = window.QuizParser || QP;
-    const order = parser.LICENSE_CLASS_ORDER || ['A1', 'A', 'B1', 'B', 'C1', 'C', 'D', 'E'];
+    const bankGroup = getCurrentDrivingBankGroup();
+    const eligible = getEligibleLicenseClassesForCurrentDeck();
     const profiles = parser.LICENSE_EXAM_PROFILES || {};
-    const selectedCode = APP_STATE.pendingLicenseClass || APP_STATE.activeLicenseClass || 'C1';
+    let selectedCode = APP_STATE.pendingLicenseClass || APP_STATE.activeLicenseClass || eligible[0] || 'C1';
+    if (!eligible.includes(selectedCode)) {
+      selectedCode = eligible[0] || 'C1';
+      APP_STATE.pendingLicenseClass = selectedCode;
+    }
+
+    if (DOM.licenseModalSub && bankGroup) {
+      DOM.licenseModalSub.textContent =
+        `Đã nhận diện: ${bankGroup.label}. Chỉ hiển thị các hạng dùng chung bộ câu hỏi này theo chuẩn máy sát hạch Cục CSGT.`;
+    }
 
     DOM.licenseOptionsGrid.innerHTML = '';
-    order.forEach(code => {
+    eligible.forEach(code => {
       const p = profiles[code];
       if (!p) return;
       const btn = document.createElement('button');
@@ -1044,7 +1079,7 @@
           <span class="license-card-spec">${p.totalQuestions} câu · ${p.durationMinutes}p</span>
         </div>
         <div class="license-card-desc">${escapeHTML(p.vehicleDesc)}</div>
-        <div class="license-card-pass">Đạt ≥ ${p.passScore}/${p.totalQuestions} · 1 câu điểm liệt (sai = trượt)</div>
+        <div class="license-card-pass">Đạt ≥ ${p.passScore}/${p.totalQuestions} · 1 câu điểm liệt · Xếp Chương I → VI</div>
       `;
       btn.addEventListener('click', () => {
         APP_STATE.pendingLicenseClass = code;
@@ -1057,6 +1092,16 @@
       DOM.licenseOptionsGrid.appendChild(btn);
     });
 
+    if (DOM.licenseBankNote) {
+      if (bankGroup && bankGroup.note) {
+        DOM.licenseBankNote.style.display = 'flex';
+        DOM.licenseBankNote.innerHTML = `<i data-lucide="info"></i><span>${escapeHTML(bankGroup.note)}</span>`;
+        if (window.lucide) lucide.createIcons();
+      } else {
+        DOM.licenseBankNote.style.display = 'none';
+      }
+    }
+
     const cur = parser.getLicenseProfile ? parser.getLicenseProfile(selectedCode) : null;
     if (DOM.licenseSelectedSummary && cur) {
       DOM.licenseSelectedSummary.textContent =
@@ -1066,7 +1111,9 @@
 
   function openLicensePickerModal() {
     if (!DOM.licensePickerModal) return;
-    APP_STATE.pendingLicenseClass = APP_STATE.activeLicenseClass || 'C1';
+    const eligible = getEligibleLicenseClassesForCurrentDeck();
+    const current = APP_STATE.activeLicenseClass;
+    APP_STATE.pendingLicenseClass = (current && eligible.includes(current)) ? current : (eligible[0] || 'C1');
     renderLicensePickerOptions();
     DOM.licensePickerModal.style.display = 'flex';
     if (window.lucide) lucide.createIcons();
@@ -1079,7 +1126,11 @@
 
   function confirmLicenseClassSelection(explicitCode) {
     const parser = window.QuizParser || QP;
-    const chosenCode = explicitCode || APP_STATE.pendingLicenseClass || APP_STATE.activeLicenseClass || 'C1';
+    const eligible = getEligibleLicenseClassesForCurrentDeck();
+    let chosenCode = explicitCode || APP_STATE.pendingLicenseClass || APP_STATE.activeLicenseClass || eligible[0] || 'C1';
+    if (isCurrentDeckDriving() && eligible.length > 0 && !eligible.includes(chosenCode)) {
+      chosenCode = eligible[0];
+    }
     const profile = parser.getLicenseProfile ? parser.getLicenseProfile(chosenCode) : getActiveLicenseProfile();
     APP_STATE.activeLicenseClass = profile.code;
     APP_STATE.pendingLicenseClass = profile.code;
@@ -1104,7 +1155,10 @@
     if (existingIndex !== -1) {
       targetDeck = APP_STATE.decks[existingIndex];
       targetDeck.questions = bank;
-      if (isDriving && !targetDeck.licenseClass) {
+      const eligible = isDriving && QP.getEligibleLicenseClasses
+        ? QP.getEligibleLicenseClasses(bank, filename)
+        : null;
+      if (isDriving && (!targetDeck.licenseClass || (eligible && !eligible.includes(targetDeck.licenseClass)))) {
         targetDeck.licenseClass = defaultLicense;
       }
       targetDeck.updatedAt = Date.now();
@@ -1330,11 +1384,16 @@
         const licShort = licProfile.shortLabel || licProfile.label;
         if (DOM.licenseClassBar) {
           if (isDriving) {
+            const eligible = getEligibleLicenseClassesForCurrentDeck();
             DOM.licenseClassBar.style.display = 'flex';
             if (DOM.activeLicenseTag) DOM.activeLicenseTag.textContent = licShort;
             if (DOM.activeLicenseMeta) {
               DOM.activeLicenseMeta.textContent =
-                `Đề sát hạch ${licProfile.totalQuestions} câu · ${licProfile.durationMinutes} phút · Đạt ≥ ${licProfile.passScore}/${licProfile.totalQuestions} · Không sai câu điểm liệt`;
+                `Chuẩn CSGT: ${licProfile.totalQuestions} câu (Ch.I → VI) · ${licProfile.durationMinutes} phút · Đạt ≥ ${licProfile.passScore}/${licProfile.totalQuestions} · Không sai điểm liệt`;
+            }
+            if (DOM.btnChangeLicenseClass) {
+              const span = DOM.btnChangeLicenseClass.querySelector('span');
+              if (span) span.textContent = eligible.length > 1 ? 'Đổi hạng bằng' : 'Xem chuẩn bộ đề';
             }
           } else {
             DOM.licenseClassBar.style.display = 'none';
