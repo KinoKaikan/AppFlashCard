@@ -408,16 +408,18 @@
     return String(str || '').replace(/\s+/g, ' ').trim();
   }
 
-  function getQuestionTip(questionObj) {
+  function getQuestionTip(questionObj, allowGeneric = false) {
     if (!questionObj) return null;
     const parser = window.QuizParser || QP;
-    if (parser.getQuestionExplanation) return parser.getQuestionExplanation(questionObj);
+    if (parser.getQuestionExplanation) {
+      return parser.getQuestionExplanation(questionObj, { allowGenericFallback: allowGeneric });
+    }
     if (parser.getSpeedTipExplanation) return parser.getSpeedTipExplanation(questionObj);
     return null;
   }
 
-  function buildExplanationHTML(questionObj, compact = false) {
-    const tip = getQuestionTip(questionObj);
+  function buildExplanationHTML(questionObj, compact = false, allowGeneric = false) {
+    const tip = getQuestionTip(questionObj, allowGeneric);
     if (!tip) return '';
     return `
       <div class="explanation-box${compact ? ' compact' : ''}">
@@ -440,16 +442,16 @@
     }
 
     const isCorrect = opts.isCorrect !== false;
-    const tip = getQuestionTip(questionObj);
+    const tip = getQuestionTip(questionObj, false);
 
     if (tip) {
       const critExtra = questionObj.isCritical
         ? '<div class="explanation-rule" style="color: var(--danger); margin-top: 6px; font-weight: 600;">Lưu ý: Đây là câu điểm liệt — sai câu này khi thi sát hạch sẽ bị trượt trực tiếp.</div>'
         : '';
-      containerEl.className = 'explanation-box';
+      containerEl.className = `explanation-box${questionObj.isCritical && !isCorrect ? ' is-critical-note' : ''}`;
       containerEl.innerHTML = `
         <div class="explanation-header">
-          <i data-lucide="lightbulb"></i>
+          <i data-lucide="${questionObj.isCritical && !isCorrect ? 'shield-alert' : 'lightbulb'}"></i>
           <span>${escapeHTML(tip.tag)}</span>
         </div>
         <div class="explanation-formula">${escapeHTML(tip.formula)}</div>
@@ -460,8 +462,8 @@
       return;
     }
 
-    // Fallback takeaway box whenever user answers WRONG in practice/study modes (so explanation NEVER stays blank)
-    if (!isCorrect && Array.isArray(questionObj.options) && questionObj.options.length > 0) {
+    // Universal takeaway box for non-driving / custom decks so 100% of answered questions have an explanation
+    if (Array.isArray(questionObj.options) && questionObj.options.length > 0) {
       let corrIdx = typeof opts.targetCorrectIdx === 'number' && opts.targetCorrectIdx >= 0
         ? opts.targetCorrectIdx
         : questionObj.options.findIndex(o => o && o.isCorrect === true);
@@ -483,8 +485,10 @@
       }
 
       const noteText = questionObj.isCritical
-        ? 'Đây là câu điểm liệt: sai câu này khi thi sát hạch C1 sẽ bị trượt trực tiếp. Câu đã được lưu vào mục "Cần ôn lại".'
-        : `${questionObj.category ? `${questionObj.category} · ` : ''}Ghi nhớ đáp án đúng trên; câu đã được lưu vào mục "Cần ôn lại".`;
+        ? 'Đây là câu điểm liệt: sai câu này khi thi sát hạch sẽ bị trượt trực tiếp.'
+        : (!isCorrect
+            ? `${questionObj.category ? `${questionObj.category} · ` : ''}Ghi nhớ đáp án đúng trên; câu đã được lưu vào mục "Cần ôn lại".`
+            : `${questionObj.category ? `${questionObj.category} · ` : ''}Bạn đã chọn đúng đáp án này.`);
 
       containerEl.className = `explanation-box ${questionObj.isCritical ? 'is-critical-note' : 'is-fallback'}`;
       containerEl.innerHTML = `
@@ -515,7 +519,7 @@
     const correctText = cleanText(correctOpt ? correctOpt.text : fallbackText);
     const allAbovePattern = /(ba nhận định|cả hai ý|cả 2 ý|cả ba ý|cả 3 ý|tất cả|ba phương án|ý 1 và ý|ý 2 và ý)/i;
     const isAllAbove = allAbovePattern.test(correctText);
-    const tipHTML = buildExplanationHTML(questionObj, true);
+    const tipHTML = buildExplanationHTML(questionObj, true, true);
 
     if (isAllAbove && questionObj.options.length > 1) {
       let choicesListHTML = '';
@@ -1451,7 +1455,7 @@
         <div style="margin-top: 12px;">
           ${optionsHTML}
         </div>
-        ${buildExplanationHTML(q, true)}
+        ${buildExplanationHTML(q, true, true)}
       `;
 
       container.appendChild(card);
@@ -3305,7 +3309,7 @@
         <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px;">
           ${optionsHTML}
         </div>
-        ${buildExplanationHTML(q, true)}
+        ${buildExplanationHTML(q, true, true)}
       `;
 
       listContainer.appendChild(card);
@@ -3364,7 +3368,7 @@
           <i data-lucide="check-circle-2"></i>
           <span>Đáp án đúng: <strong>${escapeHTML(correctOpt ? correctOpt.text : 'N/A')}</strong></span>
         </div>
-        ${buildExplanationHTML(q, true)}
+        ${buildExplanationHTML(q, true, true)}
       `;
 
       DOM.wrongListContainer.appendChild(card);

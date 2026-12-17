@@ -1961,47 +1961,85 @@
       };
     }
 
-    // --- 21. Phân hạng GPLX theo Luật 2024 (Câu 124–135) ---
+    // --- 21. Phân hạng GPLX theo Luật 2024 & Mẹo nhớ nhanh (Câu 124–135) ---
+    const LIC_QUICK_TIP = 'Lưu ý nhớ nhanh tất cả các hạng GPLX: Hạng A, B, C, D, D2 → Chọn ĐÁP ÁN CUỐI | Hạng C1, D1 → Chọn ĐÁP ÁN 2 | Hạng BE, CE, DE → Chọn đáp án có chữ cái trước chữ E (B / C / D).';
+
     if (/hạng\s+A1\s+không\s+được\s+phép\s+điều\s+khiển/i.test(qText)) {
       return {
-        tag: 'Phân biệt nhanh · Hạng A1 vs Hạng A vs Hạng B1 (Luật 2024)',
-        formula: 'Hạng A1 chỉ lái mô tô 2 bánh đến 125 cm³ → KHÔNG được lái XE MÔ TÔ BA BÁNH (xe 3 bánh thuộc hạng B1 mới).',
-        rule: 'Luật TTATGTĐB 2024: A1 = 2 bánh ≤ 125 cm³; A = 2 bánh > 125 cm³ (+ A1); B1 = mô tô 3 bánh.'
+        tag: 'Mẹo GPLX · Hạng A1 (không được điều khiển)',
+        formula: 'Hạng A1 chỉ lái mô tô 2 bánh ≤ 125 cm³ (điện ≤ 11 kW) → KHÔNG được lái Xe mô tô ba bánh → Chọn đáp án 2 (mô tô 3 bánh thuộc hạng B1 mới).',
+        rule: LIC_QUICK_TIP
       };
     }
     if (/hạng\s+A1\s+được\s+cấp\s+sau\s+ngày\s+01\/01\/2025/i.test(qText)) {
       return {
-        tag: 'Phân biệt nhanh · Hạng A1 mới vs Hạng A (Luật 2024)',
-        formula: 'Từ 01/01/2025, hạng A1 giới hạn mô tô 2 bánh ĐẾN 125 cm³ (hoặc điện ≤ 11 kW) — thay vì dưới 175 cm³ như trước. Trên 125 cm³ cần hạng A.',
-        rule: 'Luật TTATGTĐB 2024: A1 ≤ 125 cm³; A > 125 cm³ và gồm cả A1.'
+        tag: 'Mẹo GPLX · Hạng A1 (cấp sau 01/01/2025)',
+        formula: 'Từ 01/01/2025, hạng A1 giới hạn mô tô 2 bánh ĐẾN 125 cm³ (hoặc công suất điện ĐẾN 11 kW) → Chọn đáp án 1. Trên 125 cm³ cần hạng A.',
+        rule: LIC_QUICK_TIP
       };
     }
     if (/hạng\s+A\s+được\s+phép\s+điều\s+khiển/i.test(qText)) {
       return {
-        tag: 'Phân biệt nhanh · Hạng A vs Hạng A1 (Luật 2024)',
-        formula: 'Hạng A lái được mô tô 2 bánh TRÊN 125 cm³ (điện > 11 kW) và BAO GỒM CẢ các loại xe của hạng A1 → chọn Cả hai ý trên.',
-        rule: 'Luật TTATGTĐB 2024: A1 giới hạn ≤ 125 cm³; hạng A không giới hạn dung tích 2 bánh.'
+        tag: 'Mẹo GPLX · Hạng A (Chọn đáp án cuối)',
+        formula: 'Mẹo nhớ nhanh: Hạng A, B, C, D, D2 → Chọn ngay ĐÁP ÁN CUỐI (Cả hai ý trên). Bản chất: Hạng A lái mô tô 2 bánh trên 125 cm³ (> 11 kW) và bao gồm cả các loại xe của hạng A1.',
+        rule: LIC_QUICK_TIP
       };
     }
-    if (/hạng\s+(?:B|C1|C)\s+được\s+(?:phép\s+)?điều\s+khiển/i.test(qText)) {
+    if (/hạng\s+B\s+được\s+(?:phép\s+)?điều\s+khiển/i.test(qText)) {
       return {
-        tag: 'Phân biệt nhanh · Hạng B vs C1 vs C (Luật 2024)',
-        formula: 'Tách theo mốc tải trọng: B = tải ≤ 3.500 kg (và chở ≤ 8 chỗ); C1 = tải trên 3.500 đến 7.500 kg; C = tải TRÊN 7.500 kg (và lái được cả xe hạng B, C1).',
-        rule: 'Luật TTATGTĐB 2024: C1 không vượt quá 7.500 kg; hạng C trên 7.500 kg (chọn Cả hai ý trên).'
+        tag: 'Mẹo GPLX · Hạng B (Chọn đáp án cuối)',
+        formula: 'Mẹo nhớ nhanh: Hạng A, B, C, D, D2 → Chọn ngay ĐÁP ÁN CUỐI (Cả hai ý trên). Bản chất: Hạng B lái ô tô chở người đến 08 chỗ và ô tô tải/chuyên dùng có khối lượng toàn bộ đến 3.500 kg.',
+        rule: LIC_QUICK_TIP
       };
     }
-    if (/hạng\s+(?:D1|D2|D)\s+được\s+điều\s+khiển/i.test(qText)) {
+    if (/hạng\s+C1\s+được\s+(?:phép\s+)?điều\s+khiển/i.test(qText)) {
       return {
-        tag: 'Phân biệt nhanh · Hạng D1 vs D2 vs D (Luật 2024)',
-        formula: 'Tách theo số chỗ (không kể lái): D1 = trên 08 đến 16 chỗ; D2 = trên 16 đến 29 chỗ; D = TRÊN 29 chỗ và xe giường nằm.',
-        rule: 'Lưu ý: Hạng lớn luôn lái được xe của hạng nhỏ hơn (B, C1, D1, D2).'
+        tag: 'Mẹo GPLX · Hạng C1 (Chọn đáp án 2)',
+        formula: 'Mẹo nhớ nhanh: Hạng C1, D1 → Chọn luôn ĐÁP ÁN 2. Bản chất: Hạng C1 lái ô tô tải và ô tô chuyên dùng có khối lượng toàn bộ trên 3.500 kg đến 7.500 kg (kéo rơ moóc ≤ 750 kg).',
+        rule: LIC_QUICK_TIP
       };
     }
-    if (/hạng\s+(?:BE|CE|DE)\s+được\s+điều\s+khiển/i.test(qText)) {
+    if (/hạng\s+C\s+được\s+(?:phép\s+)?điều\s+khiển/i.test(qText)) {
       return {
-        tag: 'Phân biệt nhanh · Hạng BE vs CE vs DE (Luật 2024)',
-        formula: 'Cả 3 hạng đều kéo rơ moóc > 750 kg theo hạng gốc tương ứng. Điểm phân biệt riêng: CE thêm "đầu kéo kéo sơ mi rơ moóc"; DE thêm "ô tô chở khách nối toa".',
-        rule: 'Mẹo nhớ: B/C/D kéo rơ moóc ≤ 750 kg; thêm chữ E (BE, CE, DE) là kéo rơ moóc > 750 kg.'
+        tag: 'Mẹo GPLX · Hạng C (Chọn đáp án cuối)',
+        formula: 'Mẹo nhớ nhanh: Hạng A, B, C, D, D2 → Chọn ngay ĐÁP ÁN CUỐI (Cả hai ý trên). Bản chất: Hạng C lái ô tô tải/chuyên dùng trên 7.500 kg và lái được cả các loại xe của hạng C1, B.',
+        rule: LIC_QUICK_TIP
+      };
+    }
+    if (/hạng\s+D1\s+được\s+(?:phép\s+)?điều\s+khiển/i.test(qText)) {
+      return {
+        tag: 'Mẹo GPLX · Hạng D1 (Chọn đáp án 2)',
+        formula: 'Mẹo nhớ nhanh: Hạng C1, D1 → Chọn luôn ĐÁP ÁN 2. Bản chất: Hạng D1 lái ô tô chở người trên 08 chỗ đến 16 chỗ (không kể chỗ của người lái xe).',
+        rule: LIC_QUICK_TIP
+      };
+    }
+    if (/hạng\s+D2\s+được\s+(?:phép\s+)?điều\s+khiển/i.test(qText)) {
+      return {
+        tag: 'Mẹo GPLX · Hạng D2 (Chọn đáp án cuối)',
+        formula: 'Mẹo nhớ nhanh: Hạng A, B, C, D, D2 → Chọn ngay ĐÁP ÁN CUỐI (Cả hai ý trên). Bản chất: Hạng D2 lái ô tô chở người trên 16 chỗ đến 29 chỗ và lái được cả xe hạng D1.',
+        rule: LIC_QUICK_TIP
+      };
+    }
+    if (/hạng\s+D\s+được\s+(?:phép\s+)?điều\s+khiển/i.test(qText)) {
+      return {
+        tag: 'Mẹo GPLX · Hạng D (Chọn đáp án cuối)',
+        formula: 'Mẹo nhớ nhanh: Hạng A, B, C, D, D2 → Chọn ngay ĐÁP ÁN CUỐI (Ý 1 và ý 2). Bản chất: Hạng D lái ô tô chở người trên 29 chỗ, xe giường nằm và lái được cả xe hạng D2, D1.',
+        rule: LIC_QUICK_TIP
+      };
+    }
+    const mClassE = /hạng\s+(BE|CE|DE)\s+được\s+(?:phép\s+)?điều\s+khiển/i.exec(qText);
+    if (mClassE) {
+      const cls = mClassE[1].toUpperCase();
+      const baseLetter = cls.charAt(0);
+      const extraMap = {
+        BE: '',
+        CE: ' và xe đầu kéo kéo sơ mi rơ moóc',
+        DE: ' và xe ô tô chở khách nối toa'
+      };
+      return {
+        tag: `Mẹo GPLX · Hạng ${cls} (Chọn đáp án có chữ "${baseLetter}")`,
+        formula: `Mẹo nhớ nhanh: Hạng BE, CE, DE → Chọn đáp án có chữ cái đứng trước chữ E (hỏi hạng ${cls} → chọn đáp án có "hạng ${baseLetter}"). Bản chất: Hạng ${cls} lái xe hạng ${baseLetter} kéo rơ moóc > 750 kg${extraMap[cls] || ''}.`,
+        rule: LIC_QUICK_TIP
       };
     }
 
@@ -2257,9 +2295,438 @@
     return null;
   }
 
-  function getQuestionExplanation(question) {
+  // =========================================================================
+  // VISUAL QUESTIONS: CSGT SIGNALS, DASHBOARD ICONS, SIGNS (Q301-485)
+  // & TRAFFIC DIAGRAMS / SA HÌNH (Q486-600) — QCVN 41:2024 & LUẬT 2024
+  // =========================================================================
+
+  function getCorrectOptionMeta(question) {
+    const opts = Array.isArray(question && question.options) ? question.options : [];
+    if (opts.length === 0) return { idx: -1, opt: null, label: '', text: '' };
+    let idx = typeof question.correctIndex === 'number'
+      ? question.correctIndex
+      : opts.findIndex(o => o && o.isCorrect === true);
+    if (idx < 0 || idx >= opts.length) idx = opts.findIndex(o => o && o.isCorrect === true);
+    if (idx < 0) idx = 0;
+    const opt = opts[idx];
+    const label = String((opt && (opt.origLabel || opt.label)) || (idx + 1));
+    const text = normalizeText((opt && opt.text) || '');
+    return { idx, opt, label, text, opts };
+  }
+
+  function isDrivingContextQuestion(question) {
+    if (!question) return false;
+    if (question.optionStyle === 'number') return true;
+    const cat = normalizeText(question.category || '');
+    if (/giao\s+thông|đường\s+bộ|biển\s+báo|báo\s+hiệu|sa\s+hình|lái\s+xe|vận\s+tải\s+đường\s+bộ|cấu\s+tạo\s+và\s+sửa\s+chữa/i.test(cat)) {
+      return true;
+    }
+    const qText = normalizeText(question.questionText || '');
+    return /đường\s+bộ|giao\s+thông|người\s+lái\s+xe|lái\s+xe|ô\s+tô|mô\s+tô|xe\s+gắn\s+máy|xe\s+cơ\s+giới|xe\s+thô\s+sơ|xe\s+tải|xe\s+khách|biển\s+(?:nào|báo|phụ|số)|vạch\s+kẻ|vạch\s+dưới|sa\s+hình|cao\s+tốc|tốc\s+độ\s+tối\s+đa|đỗ\s+xe|dừng\s+xe|ngã\s+tư|đường\s+sắt|bảng\s+đồng\s+hồ|cảnh\s+sát\s+giao\s+thông|rơ\s+moóc|làn\s+đường|phanh\s+đỗ|vô\s+lăng|giấy\s+phép\s+lái\s+xe/i.test(qText);
+  }
+
+  function getVisualAndSpecialDrivingExplanation(question) {
+    if (!question || !question.questionText) return null;
+    if (!isDrivingContextQuestion(question)) return null;
+    const qText = normalizeText(question.questionText);
+    const { label: corrLabel, text: corrText } = getCorrectOptionMeta(question);
+    const cleanCorr = corrText.replace(/[\s.]+$/, '');
+    const ansSummary = cleanCorr ? `Đáp án đúng: ${corrLabel}. ${cleanCorr}` : '';
+
+    // --- A. Hiệu lệnh Cảnh sát giao thông (Câu 36, 37) ---
+    if (/hiệu\s+lệnh\s+điều\s+khiển\s+của\s+cảnh\s+sát\s+giao\s+thông/i.test(qText)) {
+      if (/tất\s+cả\s+các\s+hướng\s+phải\s+dừng\s+lại/i.test(corrText)) {
+        return {
+          tag: 'Mẹo hình CSGT · Tay giơ thẳng đứng',
+          formula: 'CSGT giơ tay thẳng đứng → TẤT CẢ các hướng dừng lại (trừ xe đã vào trong khu vực giao nhau được đi tiếp).',
+          rule: 'Mẹo nhớ nhanh 2 hình CSGT: "Giơ tay đứng = tất cả dừng (chọn ý 3); Giang tay ngang = trái & phải đi (chọn ý 4)".'
+        };
+      }
+      return {
+        tag: 'Mẹo hình CSGT · Tay giang ngang',
+        formula: 'CSGT giang ngang 1 hoặc 2 tay → Trước mặt & sau lưng CSGT DỪNG LẠI; bên trái & bên phải được đi tất cả các hướng.',
+        rule: 'Mẹo nhớ nhanh 2 hình CSGT: "Giang tay ngang = trái & phải đi (chọn ý 4); Giơ tay đứng = tất cả dừng (chọn ý 3)".'
+      };
+    }
+
+    // --- B. Ký hiệu bảng đồng hồ táp-lô & thiết bị trên ô tô (Q227–231, Q286–290, Q295–300) ---
+    if (/bảng\s+đồng\s+hồ\s+xuất\s+hiện\s+(?:ký\s+hiệu|biểu\s+tượng)|trang\s+bị\s+thiết\s+bị\s+như\s+hình|nút\s+bấm\s+biểu\s+tượng|chìa\s+khóa\s+thông\s+minh/i.test(qText)) {
+      if (/phanh\s+đỗ/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Phanh đỗ',
+          formula: 'Ký hiệu vòng tròn có chữ (P) hoặc (!) màu đỏ → Đang kéo phanh đỗ (hoặc dầu phanh thấp). Cần nhả hết phanh tay trước khi chạy.',
+          rule: 'Phân biệt nhanh: (P)/(!) = phanh đỗ; bình dầu nhỏ giọt = áp suất dầu thấp; chữ ABS = lỗi chống bó cứng phanh.'
+        };
+      }
+      if (/áp\s+suất\s+dầu/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Áp suất dầu động cơ',
+          formula: 'Biểu tượng bình dầu nhỏ giọt màu đỏ → Áp suất dầu bôi trơn ở mức thấp, cần dừng xe tắt máy kiểm tra ngay để tránh bó kẹt động cơ.',
+          rule: 'Đèn đỏ trên táp-lô luôn là cảnh báo nguy hiểm cần dừng kiểm tra ngay.'
+        };
+      }
+      if (/cửa\s+xe\s+đóng\s+chưa\s+chặt/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Cửa xe chưa đóng kín',
+          formula: 'Hình ô tô có cánh cửa mở ra hai bên → Cửa xe đóng chưa chặt hoặc có cửa chưa đóng.',
+          rule: 'Cần kiểm tra đóng chặt tất cả các cửa (kể cả cốp sau) trước khi lăn bánh.'
+        };
+      }
+      if (/dây\s+đai\s+an\s+toàn/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Chưa thắt dây đai',
+          formula: 'Hình người ngồi có dây chéo trước ngực → Lái xe hoặc người ngồi ghế trước chưa cài dây đai an toàn.',
+          rule: 'Luật TTATGTĐB 2024: Mọi vị trí có trang bị dây đai trên ô tô đều bắt buộc phải thắt dây.'
+        };
+      }
+      if (/hết\s+nhiên\s+liệu/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Sắp hết nhiên liệu',
+          formula: 'Biểu tượng cây bơm xăng sáng vàng → Nhiên liệu đang ở mức dự trữ, cần đổ thêm sớm.',
+          rule: 'Mũi tên nhỏ bên cạnh biểu tượng trụ bơm chỉ phía nắp bình xăng của xe.'
+        };
+      }
+      if (/nhiệt\s+độ\s+nước\s+làm\s+mát/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Nước làm mát quá nhiệt',
+          formula: 'Biểu tượng nhiệt kế nhúng trên sóng nước → Nhiệt độ nước làm mát động cơ vượt ngưỡng cho phép.',
+          rule: 'Cần dừng xe nơi an toàn, chờ máy nguội mới kiểm tra nước làm mát (không mở nắp két khi đang nóng).'
+        };
+      }
+      if (/kiểm\s+tra\s+động\s+cơ/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Check Engine',
+          formula: 'Biểu tượng khối động cơ màu vàng → Cần kiểm tra động cơ (hệ thống điều khiển động cơ/khí thải đang báo lỗi).',
+          rule: 'Nên đưa xe tới xưởng kiểm tra bằng máy chẩn đoán sớm.'
+        };
+      }
+      if (/áp\s+suất\s+lốp/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Áp suất lốp (TPMS)',
+          formula: 'Biểu tượng mặt cắt lốp xe có dấu chấm than (!) ở giữa → Áp suất lốp không đủ (lốp non hơi hoặc bị thủng).',
+          rule: 'Kiểm tra và bơm đúng áp suất tiêu chuẩn để tránh nổ lốp, mòn lệch.'
+        };
+      }
+      if (/chống\s+bó\s+cứng\s+phanh/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Lỗi hệ thống ABS',
+          formula: 'Ký hiệu chữ (ABS) sáng đèn → Hệ thống chống bó cứng phanh đang gặp lỗi, bánh xe dễ bị trượt khi phanh gấp.',
+          rule: 'Phanh thường vẫn hoạt động nhưng cần đi chậm và kiểm tra sớm.'
+        };
+      }
+      if (/hệ\s+thống\s+lái\s+gặp\s+sự\s+cố/i.test(corrText)) {
+        return {
+          tag: 'Biểu tượng táp-lô · Lỗi hệ thống lái',
+          formula: 'Biểu tượng vô lăng kèm dấu chấm than (!) không tắt → Hệ thống trợ lực lái gặp sự cố (vô lăng sẽ nặng hơn bình thường).',
+          rule: 'Giảm tốc, đưa xe vào nơi an toàn để kiểm tra hệ thống lái.'
+        };
+      }
+      if (/bàn\s+đạp\s+chân\s+phanh/i.test(corrText)) {
+        return {
+          tag: 'Kỹ thuật khởi động · Smart Key số tự động',
+          formula: 'Khởi động ô tô số tự động có nút bấm Smart Key → Bắt buộc đạp hết hành trình bàn đạp phanh chân trước khi bấm nút nổ máy.',
+          rule: 'Cơ chế khóa an toàn tránh xe tự vọt khi khởi động.'
+        };
+      }
+      if (/kích.*nâng|phá\s+cửa\s+kính|chữa\s+cháy|nguy\s+hiểm|tiết\s+kiệm\s+nhiên\s+liệu/i.test(corrText)) {
+        return {
+          tag: 'Thiết bị & nút bấm trên ô tô',
+          formula: `${ansSummary}. Quan sát trực tiếp hình dạng công cụ / nút bấm: kích nâng lốp, búa phá kính thoát hiểm, bình chữa cháy, nút tam giác đỏ đèn Hazard (nguy hiểm), hoặc chữ ECO (tiết kiệm nhiên liệu).`,
+          rule: 'Nhận diện đúng biểu tượng chuẩn quốc tế giúp xử lý nhanh khi xảy ra sự cố.'
+        };
+      }
+    }
+
+    // --- C. CHƯƠNG V: BÁO HIỆU ĐƯỜNG BỘ (BIỂN BÁO & VẠCH KẺ ĐƯỜNG — Q301–485) ---
+    // C1. Vạch kẻ đường (Q476–485)
+    if (/\bvạch\b/i.test(qText) && /vạch\s+kẻ\s+đường|các\s+vạch|vạch\s+dưới\s+đây|vạch\s+mũi\s+tên/i.test(qText)) {
+      if (/đi\s+thẳng\s+và\s+rẽ\s+phải/i.test(qText)) {
+        return {
+          tag: 'Mẹo vạch kẻ đường · Mũi tên chỉ hướng',
+          formula: `${ansSummary}. Quan sát trực tiếp đầu mũi tên vẽ trên mặt đường: vừa có nhánh thẳng lên vừa có nhánh rẽ sang phải.`,
+          rule: 'QCVN 41:2024: Xe đi vào làn nào phải tuân thủ đúng hướng mũi tên kẻ trên làn đó.'
+        };
+      }
+      if (/đè\s+vạch|không\s+được\s+lấn\s+làn|hai\s+chiều|cùng\s+chiều/i.test(qText) || /hai\s+chiều|cùng\s+chiều/i.test(corrText)) {
+        return {
+          tag: 'Mẹo vạch kẻ đường · Vàng tim – Trắng cùng – Đứt đè',
+          formula: `${ansSummary}. Khẩu quyết QCVN 41:2024: Màu VÀNG phân chia 2 chiều xe chạy (tim đường); màu TRẮNG phân chia làn cùng chiều; nét ĐỨT được đè vạch; nét LIỀN không được đè vạch.`,
+          rule: 'Vạch đôi 1 liền + 1 đứt: phía bên nét đứt được phép đè qua, phía bên nét liền không được đè.'
+        };
+      }
+      return {
+        tag: 'Báo hiệu mặt đường · Vạch kẻ đường QCVN 41',
+        formula: `${ansSummary}. Ghi nhớ 3 vạch đặc biệt: vạch chữ V/ngang = xác định khoảng cách; vạch hình thoi = báo sắp đến chỗ người đi bộ qua đường; vạch mắt võng/zíc-zắc ven lề = vị trí dừng xe buýt.`,
+        rule: 'Luật TTATGTĐB 2024: Vạch kẻ đường thuộc hệ thống báo hiệu đường bộ bắt buộc chấp hành.'
+      };
+    }
+
+    // C2. Biển báo hiệu đường bộ (Q301–475)
+    if (/(?:biển\s+nào|gặp\s+biển|biển\s+(?:báo|số|phụ|này)|ba\s+biển|hai\s+biển|các\s+biển|số\s+50\s+ghi\s+trên\s+biển|ý\s+nghĩa\s+các\s+biểu\s+tượng|hướng\s+bên\s+phải\s+có\s+được\s+phép\s+đỗ|chiều\s+dài\s+đoạn\s+đường\s+500|chở\s+hàng\s+vượt\s+quá\s+phía\s+trước)/i.test(qText)) {
+      // Cấm rẽ trái vs Cấm quay đầu
+      if (/quay\s+đầu|rẽ\s+trái|rẽ\s+phải/i.test(qText) && /biển/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Cấm rẽ KHÔNG cấm quay đầu',
+          formula: `${ansSummary}. Quy tắc QCVN 41:2024: Biển "Cấm rẽ trái" KHÔNG cấm quay đầu xe; biển "Cấm quay đầu" KHÔNG cấm rẽ trái; chỉ khi có biển kết hợp mới cấm cả hai.`,
+          rule: 'Với biển hiệu lệnh tròn xanh đặt trước ngã tư: bắt buộc đi đúng hướng mũi tên (biển "Đi thẳng phải theo" không cho rẽ).'
+        };
+      }
+      // Biển Cấm vượt / Hết cấm vượt / Hết tốc độ / Hết mọi lệnh cấm
+      if (/vượt|hết\s+tốc\s+độ|hết\s+mọi\s+lệnh\s+cấm|hết\s+cấm/i.test(qText) && !/cầu\s+vượt/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Cấm vượt & Biển hết lệnh cấm',
+          formula: `${ansSummary}. QCVN 41:2024: Biển "Cấm vượt" (2 ô tô con) cấm cả xe con lẫn xe tải; biển "Cấm ô tô tải vượt" CHỈ cấm xe tải (ô tô con vẫn được vượt). Biển "Hết mọi lệnh cấm" (trắng 5 gạch đen) xóa luôn cả cấm vượt và hạn chế tốc độ.`,
+          rule: 'Biển hết tốc độ tối đa = nền trắng gạch đen; hết tốc độ tối thiểu = nền xanh gạch đỏ.'
+        };
+      }
+      // Biển đỗ ngày chẵn / lẻ / cấm dừng đỗ / biển STOP / xe ưu tiên
+      if (/ngày\s+chẵn|ngày\s+lẻ|xe\s+ưu\s+tiên.*dừng\s+lại|biển\s+"cấm\s+đi\s+ngược\s+chiều"|cấm\s+dừng|đỗ\s+xe/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Cấm đỗ chẵn/lẻ & Biển STOP',
+          formula: `${ansSummary}. Mẹo nhớ nhanh: Cấm đỗ 1 gạch dọc = ngày LẺ, 2 gạch dọc = ngày CHẴN, biển Cấm đỗ (1 gạch chéo) = cấm cả chẵn lẫn lẻ. Gặp biển STOP (bát giác đỏ) hoặc cầu vượt quá tải trọng/chiều cao, xe ưu tiên vẫn không được qua.`,
+          rule: 'Biển cấm dừng & đỗ có 2 gạch chéo (dấu X); biển phụ mũi tên ngang chỉ phạm vi cấm bên trái hoặc bên phải.'
+        };
+      }
+      // Biển phụ chiều dài (có 2 mũi tên) vs khoảng cách (không mũi tên) & hạn chế kích thước/tải trọng
+      if (/chiều\s+dài|khoảng\s+cách|tải\s+trọng|chiều\s+cao|chiều\s+ngang|cự\s+ly\s+tối\s+thiểu|biển\s+phụ|cấm\s+bóp\s+còi|10%/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Biển phụ & Hạn chế kích thước, tải trọng',
+          formula: `${ansSummary}. Quy tắc QCVN 41: Biển phụ có 2 mũi tên hai bên (↑ số m ↑) = CHIỀU DÀI đoạn đường hiệu lực; không mũi tên = KHOẢNG CÁCH từ nơi đặt biển đến điểm áp dụng. Hình trục bánh xe = tải trọng trên trục; không có hình trục = tải trọng toàn bộ xe.`,
+          rule: 'Riêng chở hàng vượt quá 10% chiều dài thân xe vẫn bị cấm dù tổng chiều dài nhỏ hơn trị số trên biển.'
+        };
+      }
+      // Biển cấm nhỏ cấm lớn: ô tô con -> ô tô tải -> máy kéo -> rơ moóc; mô tô vs gắn máy
+      if (/cấm\s+(?:các\s+loại\s+xe|xe\s+ô\s+tô|máy\s+kéo|xe\s+mô\s+tô|xe\s+chở|tất\s+cả)|xe\s+gắn\s+máy|mô\s+tô\s+hai\s+bánh|mô\s+tô\s+ba\s+bánh|xích\s+lô|rơ\s+moóc|xe\s+tải\s+và\s+xe\s+khách/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Quy tắc "Cấm nhỏ cấm luôn lớn"',
+          formula: `${ansSummary}. Thứ tự cỡ xe QCVN 41: Ô tô con → Ô tô tải → Máy kéo → Kéo rơ moóc (cấm xe nhỏ thì cấm luôn xe lớn hơn; cấm xe lớn KHÔNG cấm xe nhỏ). Biển cấm ô tô KHÔNG cấm mô tô 2 bánh; biển cấm mô tô KHÔNG cấm xe gắn máy.`,
+          rule: 'Biển cấm vẽ hình loại xe nào đặt ở biển phụ thì chỉ áp dụng cấm đúng loại xe đó.'
+        };
+      }
+      // Biển tốc độ / khu dân cư / đường cao tốc / làn đường
+      if (/tốc\s+độ|khu\s+dân\s+cư|cao\s+tốc|làn\s+đường|đường\s+dành\s+cho|đường\s+một\s+chiều|hướng\s+đi\s+thẳng/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Tốc độ, Làn đường & Cao tốc',
+          formula: `${ansSummary}. Phân biệt màu biển QCVN 41: Tròn viền đỏ nền trắng = tốc độ TỐI ĐA; Tròn nền xanh = tốc độ TỐI THIỂU hoặc HIỆU LỆNH bắt buộc; Nền đen = tốc độ tối đa BAN ĐÊM; Vuông/chữ nhật xanh = CHỈ DẪN (đường một chiều, làn đường).`,
+          rule: 'Biển có gạch chéo đỏ/đen luôn báo hiệu KẾT THÚC hiệu lực của đoạn đường/quy định trước đó.'
+        };
+      }
+      // Biển giao nhau đường sắt, đường ưu tiên, đường hẹp, đường đôi, dốc, cầu, kè vực
+      if (/đường\s+sắt|ưu\s+tiên|đường\s+hẹp|thu\s+hẹp|đường\s+đôi|hai\s+chiều|dốc|vực|cầu|trẻ\s+em|người\s+đi\s+bộ|nguy\s+hiểm|tai\s+nạn|ùn\s+tắc|thi\s+công|gió\s+ngang|chướng\s+ngại\s+vật|hầm|cứu\s+nạn|đường\s+cụt/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Nhận diện nhóm Nguy hiểm & Chỉ dẫn',
+          formula: `${ansSummary}. Hình tam giác viền đỏ nền vàng = CẢNH BÁO NGUY HIỂM (đọc hướng dốc/lệch từ trái sang phải; đường sắt có hàng rào = có rào chắn, đầu tàu/chữ X = không rào chắn; hình thoi vàng = đường ưu tiên, tam giác ngược ▼ = giao đường ưu tiên).`,
+          rule: 'Hình vuông/chữ nhật nền xanh = CHỈ DẪN (được ưu tiên qua đường hẹp, làn cứu nạn, cầu vượt/hầm chui người đi bộ).'
+        };
+      }
+      // Các biển báo còn lại trong Chương V
+      return {
+        tag: 'Báo hiệu đường bộ · Quy chuẩn QCVN 41:2024',
+        formula: `${ansSummary}. Ghi nhớ 5 nhóm biển chuẩn Việt Nam: Tròn viền đỏ = Cấm; Tam giác vàng viền đỏ = Nguy hiểm; Tròn xanh = Hiệu lệnh bắt buộc; Vuông/chữ nhật xanh = Chỉ dẫn; Chữ nhật trắng đen = Biển phụ.`,
+        rule: 'Đối chiếu trực tiếp biểu tượng và hình dạng biển để chọn chính xác đáp án theo QCVN 41:2024.'
+      };
+    }
+
+    // --- D. CHƯƠNG VI: SA HÌNH & XỬ LÝ TÌNH HUỐNG GIAO THÔNG (Q486–600) ---
+    if (
+      (typeof question.originalNum === 'number' && question.originalNum >= 486 && question.originalNum <= 600) ||
+      /thứ\s+tự\s+(?:các\s+)?xe\s+đi|theo\s+hướng\s+mũi\s+tên|theo\s+tín\s+hiệu\s+đèn|xe\s+nào\s+(?:được\s+(?:quyền\s+)?đi\s+trước|phải\s+nhường|vi\s+phạm|chấp\s+hành|đỗ\s+vi\s+phạm|vượt\s+đúng|phải\s+dừng|dừng\s+đúng)|xe\s+kéo\s+nhau|bạn\s+xử\s+lý\s+như\s+thế\s+nào|xe\s+của\s+bạn/i.test(qText)
+    ) {
+      // D1. Có xe ưu tiên (Chữa cháy > Quân sự > Công an > Cứu thương)
+      if (/chữa\s+cháy|quân\s+sự|công\s+an|cứu\s+thương/i.test(corrText)) {
+        return {
+          tag: 'Mẹo sa hình · Thứ tự Xe ưu tiên (Hỏa – Quân – Công – Thương)',
+          formula: `${ansSummary}. Áp dụng 5 bước vàng: Xe đã chớm vào giao lộ đi trước (Nhất chớm), sau đó đến xe ưu tiên theo thứ tự: Chữa cháy (Hỏa) → Quân sự (Quân) → Công an (Công) → Cứu thương (Thương).`,
+          rule: 'Luật TTATGTĐB 2024: Sau xe ưu tiên xét tiếp Đường ưu tiên → Bên phải trống → Rẽ phải, Đi thẳng, Rẽ trái.'
+        };
+      }
+      // D2. Xe kéo nhau / kéo rơ moóc trong sa hình (Q510, 515, 518)
+      if (/xe\s+kéo\s+nhau|xe\s+tải\s+kéo\s+xe/i.test(qText)) {
+        return {
+          tag: 'Luật sa hình · Quy định kéo xe & rơ moóc',
+          formula: `${ansSummary}. Luật TTATGTĐB 2024 cấm dùng ô tô kéo mô tô/xe ba bánh và cấm kéo nối tiếp từ 2 xe/rơ moóc trở lên (xe đang kéo rơ moóc không được kéo thêm xe khác).`,
+          rule: 'Các tình huống xe kéo xe có thêm rơ moóc hoặc kéo mô tô trong sa hình đều là VI PHẠM / KHÔNG ĐÚNG.'
+        };
+      }
+      // D3. Đỗ xe / dừng xe vi phạm trong sa hình (Q505, 508, 509, 557, 558, 592)
+      if (/đỗ\s+vi\s+phạm|dừng\s+tại\s+vị\s+trí|được\s+dừng\s+xe\s+ở\s+vị\s+trí|dừng\s+đúng/i.test(qText)) {
+        return {
+          tag: 'Luật sa hình · Dừng, đỗ xe đúng quy định',
+          formula: `${ansSummary}. Kiểm tra 3 yếu tố trên hình: biển cấm dừng/đỗ (và biển phụ chỉ loại xe), chiều đường (không đỗ ngược chiều/bên trái đường 1 chiều) và khoảng cách an toàn (không dừng trên vạch người đi bộ, không sát đường sắt < 5 m).`,
+          rule: 'Luật TTATGTĐB 2024: Phải dừng, đỗ sát lề phải theo chiều đi và tuân thủ biển cấm.'
+        };
+      }
+      // D4. Tín hiệu đèn & Xe vi phạm / chấp hành đúng quy tắc (Q486, 499–503, 526–529, 532, 538, 543, 548, 553–554, 559–563, 565–566, 569–571)
+      if (/tín\s+hiệu\s+đèn|vi\s+phạm\s+quy\s+tắc|chấp\s+hành\s+(?:đúng\s+)?quy\s+tắc|cảnh\s+sát|các\s+xe\s+đi\s+như\s+thế\s+nào/i.test(qText)) {
+        return {
+          tag: 'Mẹo sa hình · Đối chiếu Đèn tín hiệu & Làn mũi tên',
+          formula: `${ansSummary}. Xét từng xe theo 2 bước: (1) Đèn xanh được đi, đèn đỏ phải dừng; (2) Hướng mũi tên của xe có trùng với biển phân làn / mũi tên xanh trên đèn hay không.`,
+          rule: 'Nếu có CSGT giơ tay thẳng đứng giữa ngã tư thì tất cả xe dừng trước vạch (trừ xe đã vào trong giao lộ).'
+        };
+      }
+      // D5. Hướng xe được phép / không được phép đi (Q507, 511–512, 514, 519, 521–524, 535, 537, 539, 545, 594)
+      if (/hướng\s+nào/i.test(qText)) {
+        return {
+          tag: 'Mẹo sa hình · Xác định hướng đi theo biển báo',
+          formula: `${ansSummary}. Đối chiếu biển trước ngã tư: "Cấm rẽ trái" KHÔNG cấm quay đầu; "Cấm ô tô con" cấm luôn cả xe tải; biển tròn xanh hiệu lệnh đặt trước ngã tư bắt buộc đi đúng hướng mũi tên.`,
+          rule: 'Chú ý biển "Cấm đi ngược chiều" (tròn đỏ gạch ngang trắng) cấm mọi loại xe đi vào hướng đó.'
+        };
+      }
+      // D6. Vượt xe, quay đầu, nhập làn, đường sắt & xử lý tình huống an toàn (Q513, 530–531, 542, 550, 552, 555–556, 564, 572–600)
+      if (/vượt|quay\s+đầu|xử\s+lý|nhập\s+làn|rào\s+chắn|đèn\s+pha|container|lùi|hỏng/i.test(qText)) {
+        return {
+          tag: 'Luật sa hình · Xử lý tình huống an toàn (Luật 2024)',
+          formula: `${ansSummary}. Nguyên tắc xử lý an toàn: luôn giảm tốc và nhường người đi bộ, xe đạp, xe đang lùi, xe container rẽ phải (điểm mù lớn); cấm vượt qua vạch liền, nơi giao nhau, khi xe khác đang vượt hoặc vượt đoàn xe đạp có tổ chức.`,
+          rule: 'Trên cao tốc nhập làn phải đi làn tăng tốc; gặp rào chắn đường sắt đang đóng phải dừng trước rào chắn.'
+        };
+      }
+      // D7. Thứ tự các xe đi & nhường đường (5 bước vàng sa hình)
+      return {
+        tag: 'Mẹo sa hình · 5 bước vàng "Nhất chớm – Nhì ưu – Tam đường – Tứ hướng"',
+        formula: `${ansSummary}. Thứ tự xét chuẩn Luật 2024: (1) Xe đã chớm vào giao lộ → (2) Xe ưu tiên → (3) Xe trên đường ưu tiên (theo biển báo) → (4) Xe không vướng bên phải (hoặc vòng xuyến nhường trái) → (5) Rẽ phải → Đi thẳng → Rẽ trái.`,
+        rule: 'Xe đi trên đường không ưu tiên (biển tam giác ngược ▼) hoặc rẽ trái cắt đầu xe đi thẳng luôn phải nhường.'
+      };
+    }
+
+    return null;
+  }
+
+  // =========================================================================
+  // REMAINING CHAPTER I–IV TEXT LAW EXPLANATIONS (Ensures 600/600 Coverage)
+  // =========================================================================
+
+  function getRemainingDrivingLawExplanation(question) {
+    if (!question || !question.questionText) return null;
+    if (!isDrivingContextQuestion(question)) return null;
+    const qText = normalizeText(question.questionText);
+    const { label: corrLabel, text: corrText } = getCorrectOptionMeta(question);
+    const cleanCorr = corrText.replace(/[\s.]+$/, '');
+    const ansSummary = cleanCorr ? `Đáp án đúng: ${corrLabel}. ${cleanCorr}` : '';
+    const critPrefix = question.isCritical ? 'Câu điểm liệt · ' : '';
+
+    // 1. Trẻ em trên ô tô (Q17, Q42)
+    if (/trẻ\s+em\s+dưới\s+10\s+tuổi|thiết\s+bị\s+an\s+toàn\s+cho\s+trẻ\s+em/i.test(qText)) {
+      return {
+        tag: 'Luật TTATGTĐB 2024 · An toàn trẻ em trên ô tô',
+        formula: 'Trẻ em dưới 10 tuổi và chiều cao dưới 1,35 m KHÔNG được ngồi cùng hàng ghế lái (trừ xe chỉ có 1 hàng ghế) và phải dùng thiết bị an toàn phù hợp.',
+        rule: 'Quy định mới bắt buộc theo Luật Trật tự, an toàn giao thông đường bộ 2024.'
+      };
+    }
+
+    // 2. Đèn vàng & 5 nhóm biển báo (Q33, Q40)
+    if (/tín\s+hiệu\s+màu\s+vàng/i.test(qText)) {
+      return {
+        tag: 'Luật TTATGTĐB 2024 · Tín hiệu đèn vàng',
+        formula: 'Đèn vàng phải DỪNG trước vạch dừng (chỉ đi tiếp khi đã trên vạch hoặc qua vạch). Đèn vàng nhấp nháy được đi nhưng phải giảm tốc, nhường người đi bộ.',
+        rule: 'Phân biệt rõ: Đèn vàng sáng liên tục = dừng trước vạch; Đèn vàng nhấp nháy = đi chậm chú ý nhường.'
+      };
+    }
+    if (/có\s+bao\s+nhiêu\s+nhóm\s+biển\s+báo/i.test(qText)) {
+      return {
+        tag: 'QCVN 41:2024 · 5 nhóm biển báo đường bộ',
+        formula: 'Gồm đủ 5 nhóm: Biển báo cấm, Biển báo nguy hiểm, Biển hiệu lệnh, Biển chỉ dẫn và Biển phụ.',
+        rule: 'Mẹo nhớ 5 chữ cái đầu: Cấm – Nguy – Hiệu – Chỉ – Phụ.'
+      };
+    }
+
+    // 3. Hành vi bị nghiêm cấm & Mô tô/Xe gắn máy (Q19-32, Q52, Q63-76, Q197, Q254)
+    if (/bị\s+(?:nghiêm\s+)?cấm|không\s+được\s+phép|không\s+được\s+(?:thực\s+hiện|sử\s+dụng)|mũ\s+bảo\s+hiểm|điện\s+thoại/i.test(qText)) {
+      return {
+        tag: `${critPrefix}Luật TTATGTĐB 2024 · Quy định cấm & An toàn`,
+        formula: `${ansSummary}. Luật 2024 nghiêm cấm tuyệt đối các hành vi gây mất an toàn (buông tay, kéo/đẩy xe khác, dùng tay cầm điện thoại, dùng ô khi đi mô tô, lạng lách, bỏ trốn sau tai nạn...).`,
+        rule: question.isCritical
+          ? 'Đây là câu điểm liệt — luôn chọn phương án tuân thủ an toàn tuyệt đối ("Không được phép / Bị nghiêm cấm / Cả ý trên").'
+          : 'Mẹo nhớ: Các hành vi tiềm ẩn nguy cơ tai nạn hoặc gian lận giấy tờ/biển số/đồng hồ đều bị nghiêm cấm.'
+      };
+    }
+
+    // 4. Quy tắc vượt, chuyển làn, chuyển hướng, dừng đỗ, tránh xe, xuống dốc, đường sắt, hầm, cao tốc, kéo xe
+    if (/vượt\s+xe|chuyển\s+làn|chuyển\s+hướng|quay\s+đầu|lùi\s+xe|dừng\s+xe,\s*đỗ\s+xe|tránh\s+xe|xuống\s+dốc|nhường\s+đường|xe\s+ưu\s+tiên|đường\s+ngang|hầm\s+đường\s+bộ|thanh\s+nối\s+cứng|kéo\s+rơ\s+moóc|đường\s+cao\s+tốc|xuống\s+phà|giảm\s+tốc\s+độ|tốc\s+độ\s+tối\s+đa|người\s+đi\s+bộ|xe\s+buýt/i.test(qText)) {
+      return {
+        tag: `${critPrefix}Quy tắc giao thông · Luật TTATGTĐB 2024`,
+        formula: `${ansSummary}. Nguyên tắc cốt lõi: luôn quan sát, bật tín hiệu trước khi đổi làn/chuyển hướng, giảm tốc hoặc dừng nhường người đi bộ, xe lên dốc và xe ưu tiên; không dừng/đỗ/lùi/quay đầu ở nơi khuất tầm nhìn, đường sắt, hầm, cao tốc.`,
+        rule: 'Mẹo nhớ nhanh: Xuống phà = cơ giới trước, thô sơ/đi bộ sau; xe hỏng phanh kéo bằng thanh nối cứng; quá lối ra cao tốc = đi tiếp lối ra sau.'
+      };
+    }
+
+    // 5. Điều kiện người lái, giấy tờ, thu hồi GPLX, đăng ký xe, giám sát hành trình (Q136-143)
+    if (/tập\s+lái|giấy\s+tờ\s+gì|thu\s+hồi|đăng\s+ký\s+xe|giám\s+sát\s+hành\s+trình|điều\s+kiện\s+nào/i.test(qText)) {
+      return {
+        tag: 'Luật TTATGTĐB 2024 · Điều kiện người lái & Phương tiện',
+        formula: `${ansSummary}. Khi lái xe phải đủ tuổi, sức khỏe, có GPLX còn điểm/hiệu lực và mang đủ giấy tờ theo quy định; chủ xe cũ vẫn chịu trách nhiệm nếu chưa làm thủ tục thu hồi đăng ký, biển số.`,
+        rule: 'Xe kinh doanh vận tải, xe chở người ≥ 08 chỗ KDVT, xe đầu kéo và xe cứu thương phải lắp thiết bị giám sát hành trình.'
+      };
+    }
+
+    // 6. Hoạt động vận tải đường bộ (Q164, Q168-180)
+    if (/vận\s+tải|vận\s+chuyển|hành\s+khách|hàng\s+hóa\s+nguy\s+hiểm|siêu\s+trường|động\s+vật\s+sống|cứu\s+hộ|trẻ\s+em\s+mầm\s+non|tay\s+lái\s+ở\s+bên\s+phải/i.test(qText)) {
+      return {
+        tag: 'Nghiệp vụ vận tải · Luật TTATGTĐB 2024',
+        formula: `${ansSummary}. Hoạt động vận tải phải đón trả đúng nơi quy định, không tranh giành/quá tải; hàng nguy hiểm và hàng siêu trường, siêu trọng bắt buộc có giấy phép vận chuyển và biện pháp cảnh báo/áp tải.`,
+        rule: 'Mẹo làm bài Chương Vận tải: Chọn phương án đầy đủ quy trình an toàn, bảo vệ hành khách và tuân thủ giấy phép.'
+      };
+    }
+
+    // 7. Văn hóa giao thông, đạo đức nghề nghiệp, PCCC & Sơ cứu (Q181-205)
+    if (/văn\s+hóa\s+giao\s+thông|đạo\s+đức\s+nghề\s+nghiệp|sơ\s+cứu|tai\s+nạn|phòng\s+cháy|chữa\s+cháy|bị\s+bỏng|chảy\s+máu|hô\s+hấp|ngọn\s+lửa|vũng\s+nước|ùn\s+tắc/i.test(qText)) {
+      return {
+        tag: 'Văn hóa giao thông · Sơ cứu & PCCC',
+        formula: `${ansSummary}. Nguyên tắc ứng xử văn minh: chấp hành luật, nhường nhịn, giảm tốc qua vũng nước, không bấm còi liên tục. Khi sơ cứu: máu phun thành tia = chặn động mạch; ngạt thở = hô hấp nhân tạo; cháy xe = đưa sát lề, tắt khóa điện.`,
+        rule: 'Luôn ưu tiên bảo vệ tính mạng con người và giữ thái độ bình tĩnh, hợp tác với cơ quan chức năng.'
+      };
+    }
+
+    // 8. Kỹ thuật lái xe & Cấu tạo sửa chữa (Q208-285)
+    if (/kỹ\s+thuật|thao\s+tác|phanh|vô\s+lăng|tay\s+ga|gương\s+chiếu\s+hậu|hộp\s+số|rãnh|ổ\s+gà|ngập\s+nước|đường\s+trơn|mưa|sương\s+mù|đèn\s+pha|mở\s+cửa|nhiên\s+liệu|động\s+cơ|lốp|kính\s+chắn\s+gió|ống\s+xả|bảo\s+dưỡng|que\s+thăm\s+dầu|giảm\s+thanh|bôi\s+trơn|ô\s+tô\s+điện|tự\s+đổ|đường\s+vòng|ghế\s+của\s+người\s+lái/i.test(qText)) {
+      return {
+        tag: `${critPrefix}Kỹ thuật lái xe & Cấu tạo ô tô`,
+        formula: `${ansSummary}. Quy tắc kỹ thuật chuẩn: qua đường xấu/ngập/trơn/dốc dùng số thấp giữ đều ga; mở cửa quan sát trước–sau rồi mở hé; gặp đèn pha nhìn chếch lề phải; số tự động chỉ dùng chân phải; mức dầu nằm giữa vạch Min–Max.`,
+        rule: 'Mẹo nhớ: Động cơ 4 kỳ = 4 hành trình, 1 lần sinh công; động cơ diesel không nổ do hết/lẫn khí/tắc lọc nhiên liệu.'
+      };
+    }
+
+    // 9. Catch-all for any remaining driving-bank question (e.g. Q3, Q16, Q18...)
+    if (question.optionStyle === 'number' || (typeof question.originalNum === 'number' && question.originalNum >= 1 && question.originalNum <= 600 && /đường\s+bộ|giao\s+thông|ô\s+tô|mô\s+tô|lái\s+xe/i.test(qText))) {
+      return {
+        tag: `${critPrefix}Luật TTATGTĐB 2024 · Kiến thức cốt lõi`,
+        formula: `${ansSummary}.`,
+        rule: question.isCritical
+          ? 'Đây là câu điểm liệt — sai câu này sẽ bị trượt trực tiếp khi thi sát hạch.'
+          : (question.category ? `Thuộc ${question.category} — nắm đúng từ khóa trọng tâm theo Luật TTATGTĐB 2024.` : 'Nắm đúng khái niệm và quy định trọng tâm theo Luật TTATGTĐB 2024.')
+      };
+    }
+
+    return null;
+  }
+
+  function getDrivingQuestionExplanation(question) {
     if (!question) return null;
-    return getSpeedTipExplanation(question) || getTheoryComparisonExplanation(question);
+    return (
+      getSpeedTipExplanation(question) ||
+      getTheoryComparisonExplanation(question) ||
+      getVisualAndSpecialDrivingExplanation(question) ||
+      getRemainingDrivingLawExplanation(question)
+    );
+  }
+
+  function getQuestionExplanation(question, options = {}) {
+    if (!question) return null;
+    const drivingExp = getDrivingQuestionExplanation(question);
+    if (drivingExp) return drivingExp;
+
+    if (options && options.allowGenericFallback) {
+      const { label, text } = getCorrectOptionMeta(question);
+      if (!text) return null;
+      return {
+        tag: question.isCritical ? 'Ghi nhớ câu điểm liệt' : 'Giải thích & Ghi nhớ đáp án đúng',
+        formula: `Đáp án đúng: ${label}. ${text}`,
+        rule: question.category
+          ? `Thuộc ${question.category} — ghi nhớ ý cốt lõi của đáp án đúng để tránh nhầm lẫn.`
+          : 'Ghi nhớ nội dung đáp án đúng trên cho các lượt ôn tiếp theo.'
+      };
+    }
+
+    return null;
   }
 
   return {
@@ -2295,6 +2762,9 @@
     gradeDrivingExam,
     getSpeedTipExplanation,
     getTheoryComparisonExplanation,
+    getVisualAndSpecialDrivingExplanation,
+    getRemainingDrivingLawExplanation,
+    getDrivingQuestionExplanation,
     getQuestionExplanation
   };
 });
