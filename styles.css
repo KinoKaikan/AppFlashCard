@@ -3044,6 +3044,103 @@ main.wide-mode {
   padding: 20px 22px;
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.wrong-item-card.review-card-highlight {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-border);
+}
+
+.review-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  position: sticky;
+  top: 66px;
+  z-index: 15;
+}
+
+.review-toolbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.review-filter-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.review-wrong-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+
+.review-chips-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.review-chips-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.review-wrong-chip {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 16px;
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.review-wrong-chip:hover {
+  background: var(--danger);
+  color: #FFFFFF;
+  border-color: var(--danger);
+}
+
+.review-wrong-chip.is-crit {
+  font-weight: 700;
+  border-width: 1.5px;
+}
+
+.review-perfect-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--success);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.review-perfect-note svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .wrong-item-header {
@@ -3612,6 +3709,18 @@ main.wide-mode {
   }
   .summary-card {
     padding: 26px 16px;
+  }
+  .review-toolbar {
+    position: static;
+    padding: 12px;
+  }
+  .review-toolbar-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .review-toolbar-top .btn {
+    width: 100%;
+    justify-content: center;
   }
   .stats-grid,
   .c1-extra-stats {

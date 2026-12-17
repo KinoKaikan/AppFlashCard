@@ -2623,6 +2623,71 @@
 
     // C2. Biển báo hiệu đường bộ (Q301–475)
     if (/(?:biển\s+nào|gặp\s+biển|biển\s+(?:báo|số|phụ|này)|ba\s+biển|hai\s+biển|các\s+biển|số\s+50\s+ghi\s+trên\s+biển|ý\s+nghĩa\s+các\s+biểu\s+tượng|hướng\s+bên\s+phải\s+có\s+được\s+phép\s+đỗ|chiều\s+dài\s+đoạn\s+đường\s+500|chở\s+hàng\s+vượt\s+quá\s+phía\s+trước)/i.test(qText)) {
+      // C2.0 Nhóm đặc thù KHÔNG dùng chung mẹo ô tô/tải: Xích lô, Xe lam, Xích lô máy, Súc vật kéo (Q332, Q333, Q334)
+      if (/xe\s+lam|xích\s+lô\s+máy/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Xe lam & Xích lô máy (KHÔNG dùng mẹo ô tô)',
+          formula: `${ansSummary}. Nhóm xích lô/xe lam vẽ hình xe nào chỉ cấm đúng loại đó: Biển 1 = Cấm xe lam, Biển 2 = Cấm xích lô máy, Biển 3 = Cấm xích lô đạp → Biển 3 KHÔNG cấm xe lam & xích lô máy nên được đi vào Biển 3.`,
+          rule: 'Mẹo phân biệt nhanh cặp Q332–Q333: Hỏi "Xe xích lô" (đạp, không có chữ máy) → chọn Biển 1 và biển 2; hỏi "Xe lam, xe xích lô máy" → chọn Biển 3.'
+        };
+      }
+      if (/xích\s+lô/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Xe xích lô đạp (KHÔNG dùng mẹo ô tô)',
+          formula: `${ansSummary}. Nhóm xích lô/xe lam vẽ hình xe nào chỉ cấm đúng loại đó: Biển 1 (cấm xe lam) và Biển 2 (cấm xích lô máy) chỉ cấm loại có động cơ, KHÔNG cấm xích lô đạp (chỉ Biển 3 cấm xích lô đạp) → Xe xích lô được vào Biển 1 và biển 2.`,
+          rule: 'Mẹo phân biệt nhanh cặp Q332–Q333: Hỏi "Xe xích lô" (đạp) → chọn Biển 1 và biển 2; hỏi "Xe lam, xe xích lô máy" → chọn Biển 3.'
+        };
+      }
+      if (/súc\s+vật/i.test(corrText) || /súc\s+vật/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Súc vật kéo xe & vận tải (Biển P.112)',
+          formula: `${ansSummary}. Biển tròn viền đỏ vẽ hình ngựa kéo xe (P.112) áp dụng chung cho TẤT CẢ súc vật vận tải hàng hóa hoặc hành khách, dù kéo xe hay chở trên lưng (không tách riêng hàng hóa hay hành khách).`,
+          rule: 'Gặp biển cấm súc vật vận tải → luôn chọn đáp án đầy đủ gồm cả hàng hóa lẫn hành khách, kéo xe hay chở trên lưng.'
+        };
+      }
+      // C2.1 Nhóm Mô tô ba bánh, Mô tô hai bánh & Xe gắn máy (Q304–307, Q344–345, Q349–350)
+      if (/ba\s+bánh|bánhchởhàng/i.test(qText)) {
+        if (/rẽ\s+trái\s+hoặc\s+rẽ\s+phải|có\s+hiệu\s+lực\s+đối\s+với/i.test(qText)) {
+          return {
+            tag: 'Mẹo biển báo · Mô tô 2 bánh & 3 bánh với biển phụ hướng cấm',
+            formula: `${ansSummary}. Biển cấm ô tô/mô tô kèm biển phụ mũi tên ngang 2 hướng đặt trước ngã tư CÓ hiệu lực cấm rẽ trái và rẽ phải đối với cả xe mô tô 2 bánh và xe mô tô 3 bánh chở hàng.`,
+            rule: 'QCVN 41:2024: Xe mô tô ba bánh chịu hiệu lực của cả biển Cấm ô tô (P.103a) lẫn biển Cấm mô tô (P.104).'
+          };
+        }
+        return {
+          tag: 'Mẹo biển báo · Xe mô tô ba bánh (Chịu cả Cấm ô tô & Cấm mô tô)',
+          formula: `${ansSummary}. Quy tắc riêng QCVN 41 cho xe mô tô ba bánh: bị cấm bởi CẢ biển "Cấm ô tô" (P.103a) lẫn biển "Cấm mô tô" (P.104), chỉ KHÔNG bị cấm bởi biển "Cấm ô tô tải" (P.106a).`,
+          rule: 'Đừng nhầm với mô tô 2 bánh: Mô tô 2 bánh KHÔNG bị biển Cấm ô tô cấm, nhưng mô tô 3 bánh THÌ BỊ CẤM bởi cả hai biển!'
+        };
+      }
+      if (/xe\s+gắn\s+máy/i.test(qText) && !/trừ\s+/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Xe gắn máy (KHÔNG bị Cấm ô tô / Cấm mô tô)',
+          formula: `${ansSummary}. Quy tắc QCVN 41:2024: Xe gắn máy (< 50 cm³, điện ≤ 4 kW) KHÔNG bị cấm bởi biển "Cấm ô tô" (P.103a) và cũng KHÔNG bị cấm bởi biển "Cấm mô tô" (P.104) → được phép đi vào cả hai biển.`,
+          rule: 'Phân biệt nhanh: Biển Cấm mô tô (vẽ xe máy có người ngồi) chỉ cấm mô tô ≥ 50 cm³, không cấm xe gắn máy < 50 cm³.'
+        };
+      }
+      if ((/mô\s+tô\s+hai\s+bánh|cấm\s+xe\s+mô\s+tô/i.test(qText)) && !/trừ\s+/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Xe mô tô hai bánh (Chỉ cấm khi vẽ đúng mô tô)',
+          formula: `${ansSummary}. Quy tắc QCVN 41: Xe mô tô hai bánh KHÔNG bị cấm bởi biển Cấm ô tô (P.103a) hay Cấm ô tô tải (P.106a) — chỉ bị cấm khi gặp biển Cấm mô tô (P.104) hoặc biển cấm có biển phụ vẽ hình mô tô.`,
+          rule: 'Mẹo nhanh Q349–Q350 (có biển phụ): Biển phụ vẽ xe nào thì chỉ cấm đúng loại xe đó (biển phụ hình mô tô cấm mô tô 2 bánh).'
+        };
+      }
+      if (/đường\s+dành\s+cho\s+xe\s+thô\s+sơ/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Đường dành cho xe thô sơ (Tròn xanh vs Tròn đỏ)',
+          formula: `${ansSummary}. Biển tròn NỀN XANH vẽ xe đạp (R.304) là biển hiệu lệnh "Đường dành cho xe thô sơ"; khác hoàn toàn biển tròn VIỀN ĐỎ (cấm xe đạp / cấm xe thô sơ).`,
+          rule: 'Ghi nhớ màu biển: Tròn xanh = Hiệu lệnh bắt buộc / dành riêng cho loại xe vẽ trên biển.'
+        };
+      }
+      if (/trừ\s+xe\s+ô\s+tô\s+và\s+xe\s+mô\s+tô/i.test(qText)) {
+        return {
+          tag: 'Mẹo biển báo · Đường dành cho ô tô và mô tô (Cấm xe thô sơ)',
+          formula: `${ansSummary}. Biển chữ nhật nền xanh vẽ hình ô tô và mô tô (không gạch chéo) báo hiệu đường chỉ dành cho ô tô và mô tô — mọi phương tiện khác (xe đạp, xích lô, xe thô sơ...) không được đi vào.`,
+          rule: 'Biển có thêm gạch chéo đỏ là biển HẾT đoạn đường dành cho ô tô và mô tô.'
+        };
+      }
       // Cấm rẽ trái vs Cấm quay đầu
       if (/quay\s+đầu|rẽ\s+trái|rẽ\s+phải/i.test(qText) && /biển/i.test(qText)) {
         return {
@@ -2726,6 +2791,13 @@
       }
       // D5. Hướng xe được phép / không được phép đi (Q507, 511–512, 514, 519, 521–524, 535, 537, 539, 545, 594)
       if (/hướng\s+nào/i.test(qText)) {
+        if (/xe\s+gắn\s+máy/i.test(qText)) {
+          return {
+            tag: 'Mẹo sa hình · Hướng đi của xe gắn máy',
+            formula: `${ansSummary}. Biển "Cấm ô tô" và "Cấm mô tô" đều KHÔNG có hiệu lực với xe gắn máy (< 50 cm³, điện ≤ 4 kW) nên xe gắn máy được phép đi cả ba hướng.`,
+            rule: 'Đừng nhầm xe gắn máy với xe mô tô: Biển Cấm mô tô chỉ cấm mô tô ≥ 50 cm³.'
+          };
+        }
         return {
           tag: 'Mẹo sa hình · Xác định hướng đi theo biển báo',
           formula: `${ansSummary}. Đối chiếu biển trước ngã tư: "Cấm rẽ trái" KHÔNG cấm quay đầu; "Cấm ô tô con" cấm luôn cả xe tải; biển tròn xanh hiệu lệnh đặt trước ngã tư bắt buộc đi đúng hướng mũi tên.`,

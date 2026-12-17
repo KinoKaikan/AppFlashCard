@@ -3287,6 +3287,7 @@
   function renderSessionReview() {
     const listContainer = document.getElementById('session-review-list');
     const container = document.getElementById('session-review-container');
+    const toolbar = document.getElementById('session-review-toolbar');
     if (!listContainer || !container) return;
 
     if (container.style.display === 'block') {
@@ -3300,14 +3301,27 @@
     const session = APP_STATE.currentSession;
     const questions = session.questions;
     const userAnswers = session.userAnswers;
+    const wrongEntries = [];
 
     questions.forEach((q, qIdx) => {
       const userAnsObj = userAnswers[qIdx] || userAnswers.find(u => u.questionId === q.id);
       const selectedIndex = userAnsObj ? userAnsObj.selectedIndex : -1;
       const isUserCorrect = userAnsObj ? userAnsObj.isCorrect : false;
 
+      if (!isUserCorrect) {
+        wrongEntries.push({
+          qIdx,
+          examNum: qIdx + 1,
+          originalNum: q.originalNum,
+          isCritical: Boolean(q.isCritical),
+          unanswered: selectedIndex === -1
+        });
+      }
+
       const card = document.createElement('div');
+      card.id = `review-q-card-${qIdx}`;
       card.className = 'wrong-item-card';
+      card.setAttribute('data-is-wrong', isUserCorrect ? '0' : '1');
       if (q.isCritical && !isUserCorrect) {
         card.style.borderColor = 'var(--danger)';
         card.style.boxShadow = '0 0 0 2px rgba(255, 71, 87, 0.2)';
@@ -3373,6 +3387,118 @@
 
       listContainer.appendChild(card);
     });
+
+    // Render Quick-Jump & Filter Toolbar for Wrong Questions
+    if (toolbar) {
+      toolbar.style.display = 'flex';
+      let currentWrongPointer = -1;
+
+      function jumpToReviewCard(targetQIdx) {
+        const targetEl = document.getElementById(`review-q-card-${targetQIdx}`);
+        if (!targetEl) return;
+        targetEl.style.display = '';
+        if (typeof targetEl.scrollIntoView === 'function') {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        listContainer.querySelectorAll('.review-card-highlight').forEach(el => {
+          el.classList.remove('review-card-highlight');
+        });
+        targetEl.classList.add('review-card-highlight');
+        setTimeout(() => {
+          targetEl.classList.remove('review-card-highlight');
+        }, 1800);
+      }
+
+      function applyReviewFilter(filterMode) {
+        listContainer.querySelectorAll('.wrong-item-card').forEach(cardEl => {
+          if (filterMode === 'wrong') {
+            cardEl.style.display = cardEl.getAttribute('data-is-wrong') === '1' ? '' : 'none';
+          } else {
+            cardEl.style.display = '';
+          }
+        });
+        toolbar.querySelectorAll('.review-filter-btn').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-review-filter') === filterMode);
+        });
+      }
+
+      if (wrongEntries.length === 0) {
+        toolbar.innerHTML = `
+          <div class="review-perfect-note">
+            <i data-lucide="check-circle-2"></i>
+            <span>Xuất sắc! Bạn trả lời đúng toàn bộ ${questions.length}/${questions.length} câu, không có câu sai nào.</span>
+          </div>
+        `;
+      } else {
+        const chipsHTML = wrongEntries.map((entry, idx) => {
+          const titleNote = entry.isCritical
+            ? `Câu ${entry.examNum} (Điểm liệt - sai)`
+            : (entry.unanswered ? `Câu ${entry.examNum} (Chưa trả lời)` : `Câu ${entry.examNum} (Làm sai)`);
+          return `
+            <button type="button" class="review-wrong-chip${entry.isCritical ? ' is-crit' : ''}" data-qidx="${entry.qIdx}" data-widx="${idx}" title="${escapeHTML(titleNote)}">
+              Câu ${entry.examNum}${entry.isCritical ? ' ⚠️' : ''}
+            </button>
+          `;
+        }).join('');
+
+        toolbar.innerHTML = `
+          <div class="review-toolbar-top">
+            <div class="review-filter-group">
+              <button type="button" class="filter-pill review-filter-btn active" data-review-filter="all">
+                Tất cả (${questions.length})
+              </button>
+              <button type="button" class="filter-pill filter-pill-critical review-filter-btn" data-review-filter="wrong">
+                Chỉ câu sai (${wrongEntries.length})
+              </button>
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-review-next-wrong">
+              <i data-lucide="arrow-down"></i>
+              <span>Đi tới câu sai tiếp theo (1/${wrongEntries.length})</span>
+            </button>
+          </div>
+          <div class="review-wrong-chips-row">
+            <span class="review-chips-label">Đi nhanh tới câu sai:</span>
+            <div class="review-chips-list">${chipsHTML}</div>
+          </div>
+        `;
+
+        toolbar.querySelectorAll('.review-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            applyReviewFilter(btn.getAttribute('data-review-filter'));
+          });
+        });
+
+        const nextWrongBtn = toolbar.querySelector('#btn-review-next-wrong');
+        const nextWrongSpan = nextWrongBtn ? nextWrongBtn.querySelector('span') : null;
+
+        function updateNextBtnLabel() {
+          if (!nextWrongSpan) return;
+          const nextNum = ((currentWrongPointer + 1) % wrongEntries.length) + 1;
+          nextWrongSpan.textContent = `Đi tới câu sai tiếp theo (${nextNum}/${wrongEntries.length})`;
+        }
+
+        if (nextWrongBtn) {
+          nextWrongBtn.addEventListener('click', () => {
+            currentWrongPointer = (currentWrongPointer + 1) % wrongEntries.length;
+            const entry = wrongEntries[currentWrongPointer];
+            jumpToReviewCard(entry.qIdx);
+            updateNextBtnLabel();
+          });
+        }
+
+        toolbar.querySelectorAll('.review-wrong-chip').forEach(chip => {
+          chip.addEventListener('click', () => {
+            const qIdxTarget = parseInt(chip.getAttribute('data-qidx'), 10);
+            const wIdxTarget = parseInt(chip.getAttribute('data-widx'), 10);
+            if (!isNaN(wIdxTarget)) {
+              currentWrongPointer = wIdxTarget;
+              updateNextBtnLabel();
+            }
+            jumpToReviewCard(qIdxTarget);
+          });
+        });
+      }
+    }
 
     if (window.lucide) lucide.createIcons();
     if (typeof container.scrollIntoView === 'function') {
