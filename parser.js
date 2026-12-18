@@ -1390,9 +1390,30 @@
         const autoCat = getDrivingChapterForNum(q.originalNum, chapterRanges);
         if (autoCat) category = autoCat;
       }
+
+      let fixedOptions = q.options;
+      let fixedCorrectIndex = q.correctIndex;
+      // Known upstream PDF formatting defect in 600-cau-hoi-C1-dap-an-in-dam.pdf (Page 69, Câu 302):
+      // Both "2. Biển 2 và biển 3." and "4. Biển 1 và biển 2." are bolded in one overlay text run.
+      // Per QCVN 41:2024, Biển 1 (P.103a) + Biển 2 (P.107) prohibit trucks; Biển 3 (P.108) only prohibits trailers.
+      if (
+        (isDriving || q.optionStyle === 'number') &&
+        Array.isArray(q.options) &&
+        /^biển\s+nào\s+cấm\s+xe\s+ô\s+tô\s+tải\??$/i.test(normalizeText(q.questionText || ''))
+      ) {
+        const b12Idx = q.options.findIndex(o => o && /^biển\s+1\s+và\s+biển\s+2\.?$/i.test(normalizeText(o.text || '')));
+        const b23Idx = q.options.findIndex(o => o && /^biển\s+2\s+và\s+biển\s+3\.?$/i.test(normalizeText(o.text || '')));
+        if (b12Idx !== -1 && b23Idx !== -1 && q.correctIndex !== b12Idx) {
+          fixedCorrectIndex = b12Idx;
+          fixedOptions = q.options.map((o, idx) => ({ ...o, isCorrect: idx === b12Idx }));
+        }
+      }
+
       return {
         ...q,
         category,
+        options: fixedOptions,
+        correctIndex: fixedCorrectIndex,
         isCritical: explicitCrit || officialCrit
       };
     });
