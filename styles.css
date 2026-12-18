@@ -3300,7 +3300,99 @@ main.wide-mode {
 .editorial-footer {
   border-top: 1px solid var(--border-color);
   margin-top: auto;
-  padding: 20px 28px;
+  padding: 28px 28px 22px;
+}
+
+.coffee-support-card {
+  max-width: 1160px;
+  margin: 0 auto 22px;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.coffee-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.coffee-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--primary);
+  letter-spacing: 0.02em;
+}
+
+.coffee-eyebrow svg {
+  width: 14px;
+  height: 14px;
+}
+
+.coffee-title {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.35;
+}
+
+.coffee-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 620px;
+}
+
+.coffee-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.coffee-qr-btn {
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: #FFFFFF;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  cursor: zoom-in;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.coffee-qr-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.coffee-qr-img {
+  width: 124px;
+  height: 124px;
+  display: block;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.coffee-qr-hint {
+  font-size: 0.72rem;
+  color: var(--text-faint);
 }
 
 .footer-inner {
@@ -3734,7 +3826,20 @@ main.wide-mode {
     grid-template-columns: 1fr;
   }
   .editorial-footer {
+    padding: 20px 16px 18px;
+  }
+  .coffee-support-card {
+    flex-direction: column;
+    text-align: center;
     padding: 18px 16px;
+    gap: 16px;
+  }
+  .coffee-copy {
+    align-items: center;
+  }
+  .coffee-qr-img {
+    width: 144px;
+    height: 144px;
   }
   .toast-container {
     left: 16px;

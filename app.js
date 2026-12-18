@@ -3882,6 +3882,10 @@
 
     // Lightbox Close & Delegated Image Click Zoom
     if (DOM.lightboxClose) DOM.lightboxClose.addEventListener('click', closeImageLightbox);
+    const coffeeQrBtn = document.getElementById('coffee-qr-btn');
+    if (coffeeQrBtn) {
+      coffeeQrBtn.addEventListener('click', () => openImageLightbox('coffee-qr.png'));
+    }
     if (DOM.imageLightbox) {
       DOM.imageLightbox.addEventListener('click', (e) => {
         if (e.target === DOM.imageLightbox) closeImageLightbox();

@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=7.3">
+  <link rel="stylesheet" href="styles.css?v=7.4">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -746,6 +746,25 @@
   </main>
 
   <footer class="editorial-footer">
+    <!-- Buy Me a Coffee Support Section (QR Only — No Account Number) -->
+    <div class="coffee-support-card" id="coffee-support-card">
+      <div class="coffee-copy">
+        <span class="coffee-eyebrow">
+          <i data-lucide="coffee"></i> Miễn phí · Không quảng cáo
+        </span>
+        <h3 class="coffee-title">Mời tác giả một ly cà phê</h3>
+        <p class="coffee-desc">
+          FlashCard được làm hoàn toàn miễn phí để giúp mọi người ôn thi nhẹ nhàng và hiệu quả hơn. Nếu web giúp ích cho bạn, hãy quét mã QR bên cạnh để mời tác giả một ly cà phê tiếp thêm động lực duy trì và nâng cấp nhé.
+        </p>
+      </div>
+      <div class="coffee-qr-wrap">
+        <button type="button" class="coffee-qr-btn" id="coffee-qr-btn" title="Nhấp để phóng to mã QR" aria-label="Phóng to mã QR mời cà phê">
+          <img src="coffee-qr.png" alt="Mã QR mời tác giả cà phê" class="coffee-qr-img" loading="lazy" decoding="async">
+        </button>
+        <span class="coffee-qr-hint">Quét QR · Nhấp để phóng to</span>
+      </div>
+    </div>
+
     <div class="footer-inner">
       <span>FlashCard — Học tập &amp; ôn thi tập trung</span>
       <span class="footer-kbd-note">Phím tắt: <kbd>Space</kbd> lật thẻ · <kbd>←</kbd> <kbd>→</kbd> chuyển thẻ</span>
@@ -797,8 +816,8 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Application Logic JS -->
-  <script src="parser.js?v=7.3"></script>
-  <script src="app.js?v=7.3"></script>
+  <script src="parser.js?v=7.4"></script>
+  <script src="app.js?v=7.4"></script>
 
 </body>
 </html>
