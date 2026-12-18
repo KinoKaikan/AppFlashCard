@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=7.4">
+  <link rel="stylesheet" href="styles.css?v=7.5">
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -94,12 +94,21 @@
           <div class="license-class-bar" id="license-class-bar" style="display: none;">
             <div class="license-bar-info">
               <span class="license-pill-tag" id="active-license-tag">Hạng C1</span>
-              <span class="license-bar-meta" id="active-license-meta">Đề sát hạch 35 câu · 22 phút · Đạt ≥ 32/35 · Không sai câu điểm liệt</span>
+              <div class="license-bar-text">
+                <span class="license-bar-meta" id="active-license-meta">Đề sát hạch 35 câu · 22 phút · Đạt ≥ 32/35 · Không sai câu điểm liệt</span>
+                <span class="license-coverage-meta" id="license-coverage-meta">Chống trùng lặp: Bật · Ưu tiên bốc câu chưa gặp để phủ đều 100% bộ đề</span>
+              </div>
             </div>
-            <button class="btn btn-outline btn-sm" id="btn-change-license-class" type="button">
-              <i data-lucide="sliders-horizontal"></i>
-              <span>Đổi hạng bằng</span>
-            </button>
+            <div class="license-bar-actions">
+              <button class="btn btn-outline btn-sm" id="btn-reset-exam-coverage" type="button" style="display: none;" title="Đặt lại lịch sử phủ đề để xoay lại từ đầu">
+                <i data-lucide="rotate-ccw"></i>
+                <span>Reset phủ đề</span>
+              </button>
+              <button class="btn btn-outline btn-sm" id="btn-change-license-class" type="button">
+                <i data-lucide="sliders-horizontal"></i>
+                <span>Đổi hạng bằng</span>
+              </button>
+            </div>
           </div>
 
           <!-- Primary Study Modes (3 Most-Used Actions Right Up Front) -->
@@ -816,8 +825,8 @@
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Application Logic JS -->
-  <script src="parser.js?v=7.4"></script>
-  <script src="app.js?v=7.4"></script>
+  <script src="parser.js?v=7.5"></script>
+  <script src="app.js?v=7.5"></script>
 
 </body>
 </html>

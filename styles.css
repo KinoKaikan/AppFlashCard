@@ -1280,8 +1280,30 @@ main.wide-mode {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
+  flex: 1;
   min-width: 0;
+}
+
+.license-bar-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.license-coverage-meta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.license-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .license-pill-tag {
@@ -3648,6 +3670,13 @@ main.wide-mode {
   .license-class-bar {
     flex-direction: column;
     align-items: stretch;
+  }
+  .license-bar-info {
+    align-items: flex-start;
+  }
+  .license-bar-actions {
+    width: 100%;
+    flex-direction: column;
   }
   .license-class-bar .btn {
     width: 100%;

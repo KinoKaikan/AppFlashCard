@@ -1445,14 +1445,25 @@
 
   /**
    * Builds a driving license mock exam strictly matching official Cục CSGT (Thông tư 12/2025/TT-BCA)
-   * computer exam software:
+   * computer exam software, with Smart Anti-Repeat coverage:
    *  - Enforces official bank group compatibility (250 -> A1/A; 300 -> B1; 600 -> B/C1/C/D/BE-DE)
+   *  - Prioritizes unseen / least-seen questions in EVERY chapter and in the critical pool
+   *    (via options.seenCounts) so consecutive mock exams cover 100% of the bank without skipping edge questions
    *  - Picks 1 random critical question + exact per-chapter non-critical quotas
    *  - Arranges final exam questions strictly in CSGT chapter order (Ch.I -> Ch.II -> Ch.III -> Ch.IV -> Ch.V -> Ch.VI)
    *    while shuffling randomly WITHIN each chapter so the critical question slot stays unpredictable.
    */
-  function buildDrivingExamQuestions(bank, filename, licenseCode = 'C1') {
+  function buildDrivingExamQuestions(bank, filename, licenseCode = 'C1', options = {}) {
     if (!Array.isArray(bank) || bank.length === 0) return [];
+
+    const seenCounts = (options && options.seenCounts && typeof options.seenCounts === 'object')
+      ? options.seenCounts
+      : {};
+    const wrongIdSet = new Set(
+      options && Array.isArray(options.wrongIds)
+        ? options.wrongIds
+        : (options && options.wrongIds instanceof Set ? [...options.wrongIds] : [])
+    );
 
     const enriched = enrichDrivingMetadata(bank, filename);
     const isDriving = isDrivingLicenseBank(enriched, filename);
@@ -1474,8 +1485,35 @@
 
     function pickFrom(pool, count) {
       if (count <= 0) return 0;
-      const available = shuffleArray(pool.filter(q => !usedIds.has(q.id)));
-      const take = available.slice(0, count);
+      const candidates = pool.filter(q => !usedIds.has(q.id));
+      if (candidates.length === 0) return 0;
+
+      // Group candidates by how many times they have appeared in prior mock exams (0, 1, 2, ...)
+      const tiers = new Map();
+      for (let i = 0; i < candidates.length; i++) {
+        const q = candidates[i];
+        const cnt = Math.max(0, Number(seenCounts[q.id]) || 0);
+        if (!tiers.has(cnt)) tiers.set(cnt, []);
+        tiers.get(cnt).push(q);
+      }
+
+      const sortedKeys = Array.from(tiers.keys()).sort((a, b) => a - b);
+      const orderedCandidates = [];
+      for (let kIdx = 0; kIdx < sortedKeys.length; kIdx++) {
+        const tierCount = sortedKeys[kIdx];
+        const bucket = tiers.get(tierCount);
+        if (tierCount > 0 && wrongIdSet.size > 0) {
+          // On repeat rounds (tier >= 1), slightly prioritize previously-missed questions first
+          const wrongPart = shuffleArray(bucket.filter(q => wrongIdSet.has(q.id)));
+          const otherPart = shuffleArray(bucket.filter(q => !wrongIdSet.has(q.id)));
+          wrongPart.forEach(q => orderedCandidates.push(q));
+          otherPart.forEach(q => orderedCandidates.push(q));
+        } else {
+          shuffleArray(bucket).forEach(q => orderedCandidates.push(q));
+        }
+      }
+
+      const take = orderedCandidates.slice(0, count);
       take.forEach(q => {
         usedIds.add(q.id);
         selected.push(q);
